@@ -78,6 +78,11 @@ export async function Footer({ lang }: { lang: Locale }) {
           </ul>
         </div>
       </div>
+      <div className="relative select-none overflow-hidden px-5" aria-hidden>
+        <p className="mx-auto max-w-7xl translate-y-[18%] font-display text-[22vw] font-semibold leading-none tracking-tighter text-white/[0.04] lg:text-[17rem]">
+          SRK City
+        </p>
+      </div>
       <div className="relative border-t border-white/10">
         <p className="mx-auto max-w-7xl px-5 py-6 text-xs text-teal-50/50">
           © {year} {hospital.name[lang]}. {ui.footer.rights[lang]}

@@ -63,7 +63,7 @@ export function ServiceCard({ s, lang }: { s: Service; lang: Locale }) {
 
 export function DoctorCard({ d, lang }: { d: Doctor; lang: Locale }) {
   return (
-    <article className="group overflow-hidden rounded-3xl bg-white ring-1 ring-ink/[0.07] transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(10,63,61,0.4)]">
+    <article className="tilt group overflow-hidden rounded-3xl bg-white ring-1 ring-ink/[0.07] hover:shadow-[0_30px_60px_-30px_rgba(10,63,61,0.4)]">
       <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-teal-100 to-teal-50">
         {d.photo ? (
           <Image

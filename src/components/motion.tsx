@@ -25,13 +25,27 @@ export function RevealObserver() {
     const mo = new MutationObserver(scan);
     mo.observe(document.body, { childList: true, subtree: true });
 
-    // Cards with the `spotlight` class light up under the pointer.
+    // `.spotlight` cards light up under the pointer; `.tilt` cards lean towards it.
+    let tilted: HTMLElement | null = null;
     const onMove = (e: PointerEvent) => {
-      const el = (e.target as Element | null)?.closest?.<HTMLElement>(".spotlight");
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--x", `${e.clientX - r.left}px`);
-      el.style.setProperty("--y", `${e.clientY - r.top}px`);
+      const target = e.target as Element | null;
+      const spot = target?.closest?.<HTMLElement>(".spotlight");
+      if (spot) {
+        const r = spot.getBoundingClientRect();
+        spot.style.setProperty("--x", `${e.clientX - r.left}px`);
+        spot.style.setProperty("--y", `${e.clientY - r.top}px`);
+      }
+      const tilt = e.pointerType === "mouse" ? target?.closest?.<HTMLElement>(".tilt") ?? null : null;
+      if (tilted && tilted !== tilt) {
+        tilted.style.removeProperty("--rx");
+        tilted.style.removeProperty("--ry");
+      }
+      tilted = tilt;
+      if (tilt) {
+        const r = tilt.getBoundingClientRect();
+        tilt.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+        tilt.style.setProperty("--rx", `${-((e.clientY - r.top) / r.height - 0.5) * 8}deg`);
+      }
     };
     document.addEventListener("pointermove", onMove, { passive: true });
     return () => {

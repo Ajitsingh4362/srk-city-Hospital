@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Baby, Check, MapPin, Phone, Plus, ShieldCheck, Siren } from "lucide-react";
 import { EcgLine, ServiceMarquee } from "@/components/decor";
+import { LiveStatus, RotatingWords } from "@/components/live";
+import { HealthTools } from "@/components/health-tools";
 import {
   faqs, hospital, journey, mapEmbed, visibleConcerns, mapLink, services, stats, telHref, visibleDoctors, visibleServices, waHref, whyUs,
 } from "@/content/site";
@@ -31,13 +33,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="absolute -left-40 top-20 size-[36rem] rounded-full bg-teal-100/70 blur-3xl" aria-hidden />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-teal-800 ring-1 ring-ink/5">
-              <MapPin className="size-4 text-coral-500" /> {ui.hero.eyebrow[lang]}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-teal-800 ring-1 ring-ink/5">
+                <MapPin className="size-4 text-coral-500" /> {ui.hero.eyebrow[lang]}
+              </span>
+            </div>
             <h1 className="mt-7 font-display text-[3.4rem] font-medium leading-[1.02] text-teal-950 sm:text-7xl">
               {ui.hero.title1[lang]}
               <br />
-              <em className="text-gradient pr-2 font-normal italic">{ui.hero.title2[lang]}</em>
+              <em className="font-normal not-italic"><RotatingWords words={ui.hero.rotating[lang]} /></em>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft">{ui.hero.sub[lang]}</p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -59,7 +63,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <li key={x} className="flex items-center gap-2"><Check className="size-4 text-teal-600" /> {x}</li>
               ))}
             </ul>
-            <EcgLine className="mt-8 h-12 w-full max-w-md text-coral-500" />
+            <div className="mt-8"><LiveStatus lang={lang} /></div>
+            <EcgLine className="mt-6 h-12 w-full max-w-md text-coral-500" />
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
@@ -228,6 +233,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* HEALTH TOOLS */}
+      <section className="mx-auto max-w-7xl px-5 pb-24">
+        <HealthTools lang={lang} />
       </section>
 
       {/* EMERGENCY BAND */}

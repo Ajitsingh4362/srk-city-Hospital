@@ -59,6 +59,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className={`${jakarta.variable} ${fraunces.variable} ${deva.variable} ${devaDisplay.variable}`}>
       <body className="font-sans">
+        <div className="preloader" aria-hidden>
+          <div className="flex flex-col items-center gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/logo.png" alt="" width={96} height={87} className="preloader-logo" />
+            <svg viewBox="0 0 200 40" className="h-8 w-48 text-coral-500">
+              <path d="M0 20 H70 L78 20 L84 6 L92 34 L100 2 L108 38 L114 20 H200" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="preloader-trace" />
+            </svg>
+          </div>
+        </div>
         <ScrollProgress />
         <RevealObserver />
         <Header lang={lang} />

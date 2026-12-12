@@ -22,6 +22,7 @@ export const ui = {
     eyebrow: { en: "Dumra, Sitamarhi · Open 24×7", hi: "डुमरा, सीतामढ़ी · 24×7 खुला" },
     title1: { en: "Complete care,", hi: "पूरा इलाज," },
     title2: { en: "close to home.", hi: "घर के पास।" },
+    rotating: { en: ["close to home.", "any hour.", "with care."], hi: ["घर के पास।", "हर पल साथ।", "भरोसे के साथ।"] },
     sub: {
       en: "Surgery, maternity, ICU, pathology and round-the-clock emergency — all in one hospital at Shankar Chowk, Dumra.",
       hi: "सर्जरी, प्रसूति, आईसीयू, पैथोलॉजी और 24 घंटे इमरजेंसी — शंकर चौक, डुमरा में एक ही अस्पताल में।",
