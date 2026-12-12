@@ -48,7 +48,7 @@ export function Header({ lang }: { lang: Locale }) {
 
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled ? "bg-sand/85 shadow-[0_8px_30px_-12px_rgba(14,27,44,0.25)] backdrop-blur-xl" : "bg-sand"
+          scrolled ? "bg-sand/95 shadow-[0_8px_30px_-12px_rgba(14,27,44,0.25)]" : "bg-sand"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3">

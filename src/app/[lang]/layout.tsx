@@ -9,10 +9,10 @@ import { RevealObserver, ScrollProgress } from "@/components/motion";
 import { hospital, locales, mapLink, visibleDoctors } from "@/content/site";
 import { isLocale, siteUrl } from "@/lib/seo";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jakarta" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz"] });
-const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-deva" });
-const devaDisplay = Noto_Serif_Devanagari({ subsets: ["devanagari"], weight: ["500", "600"], variable: "--font-deva-display" });
+const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], variable: "--font-deva" });
+const devaDisplay = Noto_Serif_Devanagari({ subsets: ["devanagari"], weight: ["500"], variable: "--font-deva-display", preload: false });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -57,8 +57,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   };
 
   return (
-    <html lang={lang} className={`${jakarta.variable} ${fraunces.variable} ${deva.variable} ${devaDisplay.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${jakarta.variable} ${fraunces.variable} ${deva.variable} ${devaDisplay.variable}`}>
       <body className="font-sans">
+        {/* Show the intro only on the first page of a visit */}
+        <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.srkIntro?document.documentElement.classList.add('no-intro'):sessionStorage.srkIntro=1}catch(e){}" }} />
         <div className="preloader" aria-hidden>
           <div className="flex flex-col items-center gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -17,7 +17,7 @@ export function FloatingActions({ lang }: { lang: Locale }) {
       <HelpChat lang={lang} />
 
       {/* Mobile: sticky action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-ink/10 bg-white/95 p-2.5 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-ink/10 bg-white p-2.5 md:hidden">
         <a href={telHref(hospital.emergencyPhone)} className="flex items-center justify-center gap-2 rounded-xl bg-alert py-3 text-[15px] font-semibold text-white">
           <Phone className="size-4" /> {ui.callNow[lang]}
         </a>

@@ -1,22 +1,24 @@
-/** Slow-drifting pastel light behind a section. */
-export function Aurora({ className = "" }: { className?: string }) {
+/**
+ * Slow-drifting pastel light behind a section. Drawn with radial gradients rather than
+ * CSS blur filters, which are expensive to animate on phones.
+ */
+export function Aurora({ className = "", specks = 0 }: { className?: string; specks?: number }) {
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden>
-      <div className="aurora-a absolute -left-[10%] -top-[20%] size-[46rem] rounded-full bg-[#cde9e3] opacity-70 blur-[110px]" />
-      <div className="aurora-b absolute right-[-10%] top-[10%] size-[38rem] rounded-full bg-[#fde4dc] opacity-70 blur-[110px]" />
-      <div className="aurora-c absolute bottom-[-25%] left-[30%] size-[34rem] rounded-full bg-[#e3eefc] opacity-60 blur-[110px]" />
-      {/* Floating specks of light */}
-      {Array.from({ length: 14 }, (_, i) => (
+      <div className="aurora-a absolute -left-[15%] -top-[30%] size-[60rem] rounded-full bg-[radial-gradient(closest-side,rgba(205,233,227,0.9),rgba(205,233,227,0))]" />
+      <div className="aurora-b absolute right-[-20%] top-[0%] size-[52rem] rounded-full bg-[radial-gradient(closest-side,rgba(253,228,220,0.9),rgba(253,228,220,0))]" />
+      <div className="aurora-c absolute bottom-[-35%] left-[25%] size-[46rem] rounded-full bg-[radial-gradient(closest-side,rgba(227,238,252,0.8),rgba(227,238,252,0))]" />
+      {Array.from({ length: specks }, (_, i) => (
         <span
           key={i}
           className="speck absolute rounded-full bg-white"
           style={{
-            left: `${(i * 37) % 100}%`,
-            top: `${(i * 53) % 100}%`,
-            width: `${4 + (i % 4) * 2}px`,
-            height: `${4 + (i % 4) * 2}px`,
-            animationDelay: `${-i * 1.7}s`,
-            animationDuration: `${14 + (i % 5) * 3}s`,
+            left: `${(i * 37 + 8) % 100}%`,
+            top: `${(i * 53 + 20) % 100}%`,
+            width: `${5 + (i % 3) * 2}px`,
+            height: `${5 + (i % 3) * 2}px`,
+            animationDelay: `${-i * 2.3}s`,
+            animationDuration: `${15 + (i % 4) * 3}s`,
           }}
         />
       ))}
@@ -33,10 +35,7 @@ export function Wave({ fill, flip, className = "" }: { fill: string; flip?: bool
       className={`block h-[50px] w-full sm:h-[90px] ${flip ? "rotate-180" : ""} ${className}`}
       aria-hidden
     >
-      <path
-        fill={fill}
-        d="M0 60 C 180 20, 360 20, 540 48 S 900 90, 1080 58 S 1320 18, 1440 40 V90 H0 Z"
-      />
+      <path fill={fill} d="M0 60 C 180 20, 360 20, 540 48 S 900 90, 1080 58 S 1320 18, 1440 40 V90 H0 Z" />
     </svg>
   );
 }

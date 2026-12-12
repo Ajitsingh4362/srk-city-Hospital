@@ -110,10 +110,11 @@ body { overflow-x: clip; }
 .preloader {
   position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
   background: var(--color-sand); pointer-events: none;
-  animation: preloader-out 0.6s cubic-bezier(0.7, 0, 0.3, 1) 1.1s forwards;
+  animation: preloader-out 0.45s cubic-bezier(0.7, 0, 0.3, 1) 0.6s forwards;
 }
-.preloader-logo { animation: preloader-logo 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.preloader-trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: preloader-draw 1s ease-out 0.1s forwards; }
+.preloader-logo { animation: preloader-logo 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.no-intro .preloader { display: none; }
+.preloader-trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: preloader-draw 0.6s ease-out forwards; }
 @keyframes preloader-out { to { opacity: 0; visibility: hidden; transform: translateY(-2%); } }
 @keyframes preloader-logo { from { opacity: 0; transform: scale(0.85); } }
 @keyframes preloader-draw { to { stroke-dashoffset: 0; } }
@@ -135,7 +136,7 @@ body { overflow-x: clip; }
 @keyframes drift-b { to { transform: translate(-22%, 18%) scale(0.9); } }
 @keyframes drift-c { to { transform: translate(-15%, -20%) scale(1.2); } }
 
-.speck { opacity: 0; animation: speck 16s ease-in-out infinite; box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.9); }
+.speck { opacity: 0; animation: speck 16s ease-in-out infinite; }
 @keyframes speck {
   0% { opacity: 0; transform: translateY(20px); }
   30%, 70% { opacity: 0.8; }
@@ -178,3 +179,7 @@ body { overflow-x: clip; }
 [data-parallax] { will-change: transform; transform: scale(1.12); }
 
 .flatline { stroke-dasharray: 1; stroke-dashoffset: 1; animation: preloader-draw 1.6s ease-out forwards; }
+
+/* Looping animations rest while their section is off screen (set by RevealObserver) */
+.anim-zone.paused, .anim-zone.paused * { animation-play-state: paused !important; }
+.aurora-a, .aurora-b, .aurora-c, .blob, .speck { will-change: transform; }

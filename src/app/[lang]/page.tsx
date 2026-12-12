@@ -6,6 +6,7 @@ import { LiveStatus, RotatingWords } from "@/components/live";
 import { HealthTools } from "@/components/health-tools";
 import { Breathe } from "@/components/calm";
 import { Aurora, Wave } from "@/components/soft";
+import { SeasonalCare } from "@/components/season";
 import {
   faqs, hospital, journey, mapEmbed, visibleConcerns, mapLink, services, stats, telHref, visibleDoctors, visibleServices, waHref, whyUs,
 } from "@/content/site";
@@ -31,8 +32,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <Aurora />
+      <section className="anim-zone relative overflow-hidden">
+        <Aurora specks={6} />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div className="animate-rise">
             <div className="flex flex-wrap items-center gap-3">
@@ -119,7 +120,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* MARQUEE */}
-      <div className="mt-16"><ServiceMarquee lang={lang} /></div>
+      <div className="anim-zone mt-16"><ServiceMarquee lang={lang} /></div>
 
       {/* CONCERN FINDER */}
       <section className="mx-auto max-w-7xl px-5 pt-24">
@@ -164,7 +165,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* MATERNITY SPOTLIGHT */}
       <Wave fill="#062a29" className="mt-8" />
-      <section className="relative -mt-px overflow-hidden bg-teal-950 text-white">
+      <section className="anim-zone relative -mt-px overflow-hidden bg-teal-950 text-white">
         <div className="dots absolute inset-0" aria-hidden />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-2">
           <div className="relative lg:order-2">
@@ -248,7 +249,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* EMERGENCY BAND */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#b4232f] via-alert to-coral-600 text-white">
+      <section className="anim-zone relative overflow-hidden bg-gradient-to-br from-[#b4232f] via-alert to-coral-600 text-white">
         <EcgLine className="absolute inset-x-0 bottom-0 h-24 w-full text-white/30" />
         <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-10 px-5 py-20 lg:flex-row lg:items-center">
           <div className="reveal">
@@ -303,7 +304,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* A MOMENT OF CALM */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sand via-[#eaf5f2] to-sand py-28">
+      <section className="anim-zone relative overflow-hidden bg-gradient-to-b from-sand via-[#eaf5f2] to-sand py-28">
         <Aurora className="opacity-70" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-2">
           <div className="reveal text-center lg:text-left">
@@ -324,6 +325,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
           <div className="reveal"><Breathe lang={lang} /></div>
         </div>
+      </section>
+
+      {/* SEASONAL CARE */}
+      <section className="mx-auto max-w-7xl px-5 pt-24">
+        <SeasonalCare lang={lang} />
       </section>
 
       {/* FAQ */}
