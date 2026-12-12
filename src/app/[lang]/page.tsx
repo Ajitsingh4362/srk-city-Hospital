@@ -4,6 +4,8 @@ import { ArrowRight, Baby, Check, MapPin, Phone, Plus, ShieldCheck, Siren } from
 import { EcgLine, ServiceMarquee } from "@/components/decor";
 import { LiveStatus, RotatingWords } from "@/components/live";
 import { HealthTools } from "@/components/health-tools";
+import { Breathe } from "@/components/calm";
+import { Aurora, Wave } from "@/components/soft";
 import {
   faqs, hospital, journey, mapEmbed, visibleConcerns, mapLink, services, stats, telHref, visibleDoctors, visibleServices, waHref, whyUs,
 } from "@/content/site";
@@ -30,7 +32,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <>
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="absolute -left-40 top-20 size-[36rem] rounded-full bg-teal-100/70 blur-3xl" aria-hidden />
+        <Aurora />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div className="animate-rise">
             <div className="flex flex-wrap items-center gap-3">
@@ -68,6 +70,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <div className="blob absolute -inset-6 bg-gradient-to-br from-teal-100 via-[#e7f3ef] to-coral-100 opacity-90" aria-hidden />
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[2.5rem] shadow-[0_40px_80px_-30px_rgba(6,42,41,0.5)]">
               <Image
                 src="/images/building-front.webp"
@@ -159,7 +162,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* MATERNITY SPOTLIGHT */}
-      <section className="relative overflow-hidden bg-teal-950 text-white">
+      <Wave fill="#062a29" className="mt-8" />
+      <section className="relative -mt-px overflow-hidden bg-teal-950 text-white">
         <div className="dots absolute inset-0" aria-hidden />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-2">
           <div className="relative lg:order-2">
@@ -200,6 +204,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </div>
       </section>
+
+      <Wave fill="#062a29" flip className="-mt-px" />
 
       {/* PATIENT JOURNEY */}
       <section className="mx-auto max-w-7xl px-5 pt-24">
@@ -289,6 +295,30 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* A MOMENT OF CALM */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-sand via-[#eaf5f2] to-sand py-28">
+        <Aurora className="opacity-70" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-2">
+          <div className="reveal text-center lg:text-left">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-teal-700">
+              {lang === "hi" ? "एक पल रुकिए" : "Pause for a moment"}
+            </p>
+            <h2 className="mt-5 font-display text-4xl font-normal leading-[1.2] text-teal-950 sm:text-5xl">
+              {lang === "hi" ? <>चिंता स्वाभाविक है।<br /><span className="italic text-teal-700">आप अकेले नहीं हैं।</span></> : <>Worry is natural.<br /><span className="italic text-teal-700">You are not alone.</span></>}
+            </h2>
+            <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-ink-soft lg:mx-0">
+              {lang === "hi"
+                ? "बीमारी में सबसे ज़्यादा ज़रूरत भरोसे की होती है। हमारे डॉक्टर और नर्सें दिन-रात आपके और आपके परिवार के साथ हैं — हर सवाल का धैर्य से जवाब, हर कदम पर साथ।"
+                : "In illness, what you need most is someone to trust. Our doctors and nurses are with you and your family day and night — answering every question patiently, beside you at every step."}
+            </p>
+            <p className="mt-8 text-sm text-ink-soft">
+              {lang === "hi" ? "गोले के साथ साँस लें — बस एक मिनट।" : "Breathe with the circle — just one minute."}
+            </p>
+          </div>
+          <div className="reveal"><Breathe lang={lang} /></div>
         </div>
       </section>
 
