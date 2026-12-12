@@ -258,8 +258,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* WHY US */}
       <section className="anim-zone relative isolate mx-auto max-w-7xl px-5 py-24">
         {/* Hospital seal as a faint, slowly turning watermark */}
-        <div className="pointer-events-none absolute -right-10 top-4 -z-10 hidden sm:block lg:-right-24 lg:-top-6" aria-hidden>
-          <div className="seal-watermark size-[22rem] bg-teal-700 opacity-[0.07] lg:size-[30rem]" />
+        {/* Clipped to the section on phones and tablets so the page never scrolls sideways */}
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden lg:overflow-visible" aria-hidden>
+          <div className="absolute -right-20 top-2 sm:-right-10 sm:top-4 lg:-right-24 lg:-top-6">
+            <div className="seal-watermark size-[15rem] bg-teal-700 opacity-[0.06] sm:size-[22rem] sm:opacity-[0.07] lg:size-[30rem]" />
+          </div>
         </div>
         <SectionHead eyebrow={s.whyEyebrow[lang]} title={s.whyTitle[lang]} />
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
