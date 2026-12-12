@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+/**
+ * Adds the `in` class to every `.reveal` element inside the page as it scrolls into view.
+ * Mounted once in the layout; content stays visible if JavaScript is off (see globals.css).
+ */
+export function RevealObserver() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    const scan = () => document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
+    scan();
+    // Pick up content rendered after client-side navigation.
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    // Cards with the `spotlight` class light up under the pointer.
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>(".spotlight");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--x", `${e.clientX - r.left}px`);
+      el.style.setProperty("--y", `${e.clientY - r.top}px`);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      document.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+  return null;
+}
+
+/** Thin bar at the top of the window showing how far the page has been read. */
+export function ScrollProgress() {
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]">
+      <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-teal-600 via-coral-500 to-coral-600" />
+    </div>
+  );
+}

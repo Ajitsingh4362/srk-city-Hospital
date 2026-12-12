@@ -5,6 +5,7 @@ import "../globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
+import { RevealObserver, ScrollProgress } from "@/components/motion";
 import { hospital, locales, mapLink, visibleDoctors } from "@/content/site";
 import { isLocale, siteUrl } from "@/lib/seo";
 
@@ -58,6 +59,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className={`${jakarta.variable} ${fraunces.variable} ${deva.variable} ${devaDisplay.variable}`}>
       <body className="font-sans">
+        <ScrollProgress />
+        <RevealObserver />
         <Header lang={lang} />
         <main className="pb-20 md:pb-0">{children}</main>
         <Footer lang={lang} />

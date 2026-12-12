@@ -17,7 +17,11 @@ export default async function Services({ params }: PageProps<"/[lang]/services">
     <>
       <PageHero eyebrow={ui.sections.servicesEyebrow[lang]} title={ui.pages.servicesTitle[lang]} lead={ui.pages.servicesLead[lang]} />
       <section className="mx-auto grid max-w-7xl gap-5 px-5 py-20 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleServices().map((s) => <ServiceCard key={s.slug} s={s} lang={lang} />)}
+        {visibleServices().map((s, i) => (
+          <div key={s.slug} className="reveal flex" style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties}>
+            <ServiceCard s={s} lang={lang} />
+          </div>
+        ))}
       </section>
     </>
   );

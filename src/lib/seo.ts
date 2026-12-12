@@ -25,7 +25,6 @@ export function pageMeta(lang: Locale, path: string, title: string, description:
       siteName: hospital.name[lang],
       locale: lang === "hi" ? "hi_IN" : "en_IN",
       type: "website",
-      images: [{ url: "/images/building-front.webp", width: 900, height: 1600 }],
     },
   };
 }

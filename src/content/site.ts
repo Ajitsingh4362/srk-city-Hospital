@@ -440,3 +440,42 @@ export const gallery: { src: string; alt: L; wide?: boolean }[] = [
   { src: "/images/building-street.webp", alt: { en: "Hospital building, Shankar Chowk", hi: "अस्पताल भवन, शंकर चौक" } },
   { src: "/images/reception.webp", alt: { en: "Reception and registration desk", hi: "रिसेप्शन और रजिस्ट्रेशन डेस्क" } },
 ];
+
+/** Quick "what's the problem?" chips on the home page, each leading to a service. */
+export const concerns: { label: L; slug: string }[] = [
+  { label: { en: "Pregnancy & delivery", hi: "गर्भावस्था व डिलीवरी" }, slug: "maternity-delivery" },
+  { label: { en: "Stomach pain / gallstone", hi: "पेट दर्द / पित्त की पथरी" }, slug: "gallbladder-stone" },
+  { label: { en: "Kidney stone / back pain", hi: "किडनी पथरी / कमर दर्द" }, slug: "kidney-stone" },
+  { label: { en: "Accident or injury", hi: "दुर्घटना या चोट" }, slug: "emergency-trauma" },
+  { label: { en: "Hernia / appendix", hi: "हर्निया / अपेंडिक्स" }, slug: "laparoscopic-surgery" },
+  { label: { en: "Fever, BP, sugar", hi: "बुखार, बीपी, शुगर" }, slug: "general-medicine" },
+  { label: { en: "Uterus problems", hi: "बच्चेदानी की समस्या" }, slug: "hysterectomy" },
+  { label: { en: "Blood tests", hi: "खून की जाँच" }, slug: "pathology" },
+  { label: { en: "Toothache", hi: "दाँत दर्द" }, slug: "dental-care" },
+  { label: { en: "Full body check-up", hi: "पूरे शरीर की जाँच" }, slug: "health-checkup" },
+];
+
+export const visibleConcerns = () => {
+  const ok = new Set(visibleServices().map((s) => s.slug));
+  return concerns.filter((c) => ok.has(c.slug));
+};
+
+/** The patient journey, shown as four steps. */
+export const journey: { title: L; text: L }[] = [
+  {
+    title: { en: "Call or WhatsApp", hi: "कॉल या व्हाट्सऐप करें" },
+    text: { en: "Tell us the problem; we fix a time or guide you to emergency.", hi: "समस्या बताइए; हम समय तय करेंगे या इमरजेंसी में मार्गदर्शन देंगे।" },
+  },
+  {
+    title: { en: "Consultation & tests", hi: "परामर्श व जाँच" },
+    text: { en: "The doctor examines you; tests are done in our own lab.", hi: "डॉक्टर जाँच करते हैं; टेस्ट हमारी अपनी लैब में होते हैं।" },
+  },
+  {
+    title: { en: "Treatment", hi: "इलाज" },
+    text: { en: "Medicine, surgery or ICU care — all in the same building.", hi: "दवा, सर्जरी या आईसीयू — सब एक ही बिल्डिंग में।" },
+  },
+  {
+    title: { en: "Recovery & follow-up", hi: "रिकवरी व फॉलो-अप" },
+    text: { en: "Ward care, discharge advice and follow-up visits.", hi: "वार्ड में देखभाल, छुट्टी के समय सलाह और फॉलो-अप।" },
+  },
+];

@@ -18,7 +18,7 @@ export function SectionHead({
   eyebrow, title, light, children,
 }: { eyebrow: string; title: string; light?: boolean; children?: React.ReactNode }) {
   return (
-    <div className="max-w-2xl">
+    <div className="reveal max-w-2xl">
       <Eyebrow light={light}>{eyebrow}</Eyebrow>
       <h2 className={`mt-4 font-display text-4xl font-medium leading-[1.1] sm:text-5xl ${light ? "text-white" : "text-teal-950"}`}>
         {title}
@@ -46,7 +46,7 @@ export function ServiceCard({ s, lang }: { s: Service; lang: Locale }) {
   return (
     <Link
       href={`/${lang}/services/${s.slug}`}
-      className="group relative flex flex-col rounded-3xl border border-ink/[0.07] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-teal-600/30 hover:shadow-[0_24px_50px_-24px_rgba(10,63,61,0.35)]"
+      className="spotlight group relative flex w-full flex-col rounded-3xl border border-ink/[0.07] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-teal-600/30 hover:shadow-[0_24px_50px_-24px_rgba(10,63,61,0.35)]"
     >
       <span className="flex size-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 transition group-hover:bg-teal-700 group-hover:text-white">
         <ServiceIcon name={s.icon} className="size-7" />
@@ -63,7 +63,7 @@ export function ServiceCard({ s, lang }: { s: Service; lang: Locale }) {
 
 export function DoctorCard({ d, lang }: { d: Doctor; lang: Locale }) {
   return (
-    <article className="group overflow-hidden rounded-3xl bg-white ring-1 ring-ink/[0.07]">
+    <article className="group overflow-hidden rounded-3xl bg-white ring-1 ring-ink/[0.07] transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(10,63,61,0.4)]">
       <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-teal-100 to-teal-50">
         {d.photo ? (
           <Image

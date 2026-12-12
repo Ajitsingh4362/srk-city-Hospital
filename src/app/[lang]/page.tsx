@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Baby, Check, MapPin, Phone, Plus, ShieldCheck } from "lucide-react";
+import { ArrowRight, Baby, Check, MapPin, Phone, Plus, ShieldCheck, Siren } from "lucide-react";
+import { EcgLine, ServiceMarquee } from "@/components/decor";
 import {
-  faqs, hospital, mapEmbed, mapLink, services, stats, telHref, visibleDoctors, visibleServices, waHref, whyUs,
+  faqs, hospital, journey, mapEmbed, visibleConcerns, mapLink, services, stats, telHref, visibleDoctors, visibleServices, waHref, whyUs,
 } from "@/content/site";
 import { ui } from "@/content/ui";
 import { DoctorCard, Eyebrow, SectionHead, ServiceCard } from "@/components/ui";
@@ -36,7 +37,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <h1 className="mt-7 font-display text-[3.4rem] font-medium leading-[1.02] text-teal-950 sm:text-7xl">
               {ui.hero.title1[lang]}
               <br />
-              <em className="font-normal italic text-teal-700">{ui.hero.title2[lang]}</em>
+              <em className="text-gradient pr-2 font-normal italic">{ui.hero.title2[lang]}</em>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft">{ui.hero.sub[lang]}</p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -58,6 +59,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <li key={x} className="flex items-center gap-2"><Check className="size-4 text-teal-600" /> {x}</li>
               ))}
             </ul>
+            <EcgLine className="mt-8 h-12 w-full max-w-md text-coral-500" />
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
@@ -72,7 +74,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-teal-950/50 via-transparent" />
             </div>
-            <div className="absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-4 pr-6 shadow-2xl sm:-left-10">
+            <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-4 pr-6 shadow-2xl sm:-left-10">
               <span className="relative flex size-11 items-center justify-center rounded-full bg-coral-100 text-alert">
                 <span className="absolute inset-0 rounded-full bg-coral-500/30 animate-pulse-ring" />
                 <Plus className="size-5" strokeWidth={3} />
@@ -83,7 +85,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </span>
             </div>
             {lead?.photo && (
-              <div className="absolute -right-2 top-14 hidden items-center gap-3 rounded-2xl bg-white/95 p-3 pr-5 shadow-xl backdrop-blur sm:flex">
+              <div className="float-slower absolute -right-2 top-14 hidden items-center gap-3 rounded-2xl bg-white/95 p-3 pr-5 shadow-xl backdrop-blur sm:flex">
                 <Image src={lead.photo} alt="" width={44} height={44} className="size-11 rounded-full object-cover object-top" />
                 <span className="leading-tight">
                   <span className="block text-sm font-semibold text-teal-950">{lead.name[lang]}</span>
@@ -107,6 +109,33 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
+      {/* MARQUEE */}
+      <div className="mt-16"><ServiceMarquee lang={lang} /></div>
+
+      {/* CONCERN FINDER */}
+      <section className="mx-auto max-w-7xl px-5 pt-24">
+        <div className="reveal rounded-[2rem] bg-white p-8 ring-1 ring-ink/[0.07] sm:p-12">
+          <p className="font-display text-3xl text-teal-950 sm:text-4xl">
+            {lang === "hi" ? "आपको क्या परेशानी है?" : "What brings you in today?"}
+          </p>
+          <p className="mt-2 text-ink-soft">
+            {lang === "hi" ? "अपनी समस्या चुनें — हम सही विभाग तक ले चलेंगे।" : "Pick your concern — we'll take you to the right department."}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {visibleConcerns().map((c) => (
+              <Link
+                key={c.slug + c.label.en}
+                href={`/${lang}/services/${c.slug}`}
+                className="group inline-flex items-center gap-2 rounded-full border border-ink/10 bg-sand px-5 py-3 text-[15px] font-medium text-teal-950 transition hover:-translate-y-0.5 hover:border-teal-700 hover:bg-teal-800 hover:text-white"
+              >
+                {c.label[lang]}
+                <ArrowRight className="size-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* SERVICES */}
       <section className="mx-auto max-w-7xl px-5 py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -116,7 +145,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Link>
         </div>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((x) => <ServiceCard key={x.slug} s={x} lang={lang} />)}
+          {featured.map((x, i) => (
+            <div key={x.slug} className="reveal flex" style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}>
+              <ServiceCard s={x} lang={lang} />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -163,17 +196,70 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
+      {/* PATIENT JOURNEY */}
+      <section className="mx-auto max-w-7xl px-5 pt-24">
+        <SectionHead
+          eyebrow={lang === "hi" ? "कैसे काम करते हैं" : "How it works"}
+          title={lang === "hi" ? "पहली कॉल से पूरी रिकवरी तक" : "From first call to full recovery"}
+        />
+        <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
+          <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-teal-600 via-coral-500 to-teal-600 opacity-40 md:block" aria-hidden />
+          {journey.map((j, i) => (
+            <li key={j.title.en} className="reveal relative" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+              <span className="relative flex size-14 items-center justify-center rounded-full bg-teal-800 font-display text-xl text-white ring-8 ring-sand">
+                {i + 1}
+              </span>
+              <h3 className="mt-6 text-lg font-semibold text-teal-950">{j.title[lang]}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{j.text[lang]}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* WHY US */}
       <section className="mx-auto max-w-7xl px-5 py-24">
         <SectionHead eyebrow={s.whyEyebrow[lang]} title={s.whyTitle[lang]} />
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
           {whyUs.map((w, i) => (
-            <div key={w.title.en} className="bg-sand p-8 transition hover:bg-white">
+            <div key={w.title.en} className="reveal bg-sand p-8 transition hover:bg-white" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
               <span className="font-display text-5xl font-light text-coral-500/80">0{i + 1}</span>
               <h3 className="mt-6 text-lg font-semibold text-teal-950">{w.title[lang]}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{w.text[lang]}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* EMERGENCY BAND */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#b4232f] via-alert to-coral-600 text-white">
+        <EcgLine className="absolute inset-x-0 bottom-0 h-24 w-full text-white/30" />
+        <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-10 px-5 py-20 lg:flex-row lg:items-center">
+          <div className="reveal">
+            <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
+              <Siren className="size-5" /> {ui.emergency[lang]} · 24×7
+            </p>
+            <h2 className="mt-4 max-w-2xl font-display text-4xl font-medium leading-tight sm:text-6xl">
+              {lang === "hi" ? "इमरजेंसी में एक पल भी न गँवाएँ।" : "In an emergency, don't lose a minute."}
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-white/85">
+              {lang === "hi"
+                ? "दुर्घटना, प्रसव पीड़ा, सीने में दर्द या साँस की तकलीफ़ — सीधे कॉल करें, एम्बुलेंस और टीम तैयार है।"
+                : "Accident, labour pain, chest pain or breathlessness — call us directly; the ambulance and team are ready."}
+            </p>
+          </div>
+          <a
+            href={telHref(hospital.emergencyPhone)}
+            className="reveal group flex items-center gap-5 rounded-[2rem] bg-white p-4 pr-8 text-alert shadow-2xl transition hover:scale-[1.02]"
+          >
+            <span className="relative flex size-16 items-center justify-center rounded-full bg-alert text-white">
+              <span className="absolute inset-0 rounded-full bg-alert/40 animate-pulse-ring" />
+              <Phone className="relative size-7" />
+            </span>
+            <span>
+              <span className="block text-sm font-medium text-ink-soft">{ui.callNow[lang]}</span>
+              <span className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{hospital.emergencyPhone}</span>
+            </span>
+          </a>
         </div>
       </section>
 
@@ -187,7 +273,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </Link>
           </div>
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleDoctors().map((d) => <DoctorCard key={d.slug} d={d} lang={lang} />)}
+            {visibleDoctors().map((d, i) => (
+              <div key={d.slug} className="reveal" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+                <DoctorCard d={d} lang={lang} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -216,15 +306,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* CTA + MAP */}
       <section className="mx-auto max-w-7xl px-5 pb-24">
-        <div className="grid overflow-hidden rounded-[2rem] bg-coral-500 text-white lg:grid-cols-2">
+        <div className="reveal grid overflow-hidden rounded-[2rem] bg-teal-950 text-white lg:grid-cols-2">
           <div className="p-10 sm:p-14">
             <h2 className="font-display text-4xl font-medium leading-tight sm:text-5xl">{s.ctaTitle[lang]}</h2>
             <p className="mt-5 max-w-md text-lg text-white/85">{s.ctaText[lang]}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href={waHref()} target="_blank" rel="noopener" className="rounded-full bg-white px-6 py-3.5 font-semibold text-coral-600 transition hover:bg-teal-950 hover:text-white">
+              <a href={waHref()} target="_blank" rel="noopener" className="rounded-full bg-[#25D366] px-6 py-3.5 font-semibold text-white transition hover:brightness-110">
                 {ui.whatsapp[lang]}
               </a>
-              <a href={telHref(hospital.phones[0])} className="rounded-full bg-teal-950 px-6 py-3.5 font-semibold transition hover:bg-teal-900">
+              <a href={telHref(hospital.phones[0])} className="rounded-full bg-coral-500 px-6 py-3.5 font-semibold transition hover:bg-coral-600">
                 {ui.callNow[lang]}
               </a>
             </div>
@@ -238,7 +328,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             src={mapEmbed}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="min-h-80 w-full border-0 grayscale-[40%]"
+            className="h-full min-h-80 w-full border-0 grayscale-[40%]"
           />
         </div>
       </section>
