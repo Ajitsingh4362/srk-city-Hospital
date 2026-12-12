@@ -197,12 +197,22 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="relative lg:order-2">
             <div className="relative mx-auto flex aspect-square max-w-md items-center justify-center rounded-full border border-white/10">
               <div className="absolute inset-8 rounded-full border border-white/10" />
-              <div className="absolute inset-16 rounded-full bg-gradient-to-br from-teal-700 to-teal-900 shadow-2xl" />
-              <div className="relative text-center">
-                <Baby className="mx-auto size-16 text-coral-500" strokeWidth={1.4} />
-                <p className="mt-4 font-display text-7xl font-medium">24<span className="text-coral-500">×</span>7</p>
-                <p className="mt-2 text-teal-50/70">{lang === "hi" ? "लेबर रूम व ऑपरेशन थिएटर" : "Labour room & operation theatre"}</p>
+              {/* Mother-and-newborn illustration (designed in Figma) in a warm locket */}
+              <div className="absolute inset-12 overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_35%,#fff7ef_0%,#fde4dc_60%,#f9cdbd_100%)] shadow-2xl sm:inset-16">
+                <div className="float-slower absolute inset-x-[10%] bottom-0 top-[7%]">
+                  <Image
+                    src="/images/maternity-illustration.svg"
+                    alt={lang === "hi" ? "नवजात शिशु को गोद में लिए माँ" : "A mother holding her newborn baby"}
+                    fill
+                    sizes="(min-width: 1024px) 360px, 70vw"
+                    className="object-contain object-bottom"
+                  />
+                </div>
               </div>
+              <span className="absolute bottom-2 right-6 flex items-center gap-2 rounded-2xl bg-coral-500 px-4 py-2.5 text-white shadow-xl sm:bottom-6 sm:right-2">
+                <span className="font-display text-2xl font-medium leading-none">24×7</span>
+                <span className="text-xs leading-tight opacity-90">{lang === "hi" ? <>लेबर रूम व<br />ऑपरेशन थिएटर</> : <>Labour room &<br />operation theatre</>}</span>
+              </span>
               {[
                 { t: lang === "hi" ? "नॉर्मल डिलीवरी" : "Normal delivery", c: "left-0 top-16" },
                 { t: lang === "hi" ? "सिजेरियन" : "Cesarean", c: "right-0 top-1/3" },
