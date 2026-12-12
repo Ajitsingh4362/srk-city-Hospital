@@ -33,7 +33,7 @@ export const hospital = {
   email: "", // add when the client shares it
   mapQuery: "SRK City Hospital Shankar Chowk Dumra Sitamarhi Bihar",
   hours: {
-    opd: { en: "OPD: Mon – Sat, 9:00 AM – 6:00 PM", hi: "ओपीडी: सोम – शनि, सुबह 9 – शाम 6 बजे" },
+    opd: { en: "OPD: Mon – Sat, 10:00 AM – 6:00 PM", hi: "ओपीडी: सोम – शनि, सुबह 10 – शाम 6 बजे" },
     emergency: { en: "Emergency, ICU & delivery: open 24×7", hi: "इमरजेंसी, आईसीयू और डिलीवरी: 24×7 खुला" },
   },
 };
@@ -408,8 +408,8 @@ export const faqs: { q: L; a: L }[] = [
   {
     q: { en: "Is the hospital open at night?", hi: "क्या अस्पताल रात में खुला रहता है?" },
     a: {
-      en: "Yes. Emergency, delivery and ICU are open 24×7. OPD runs Monday to Saturday, 9 AM to 6 PM.",
-      hi: "हाँ। इमरजेंसी, डिलीवरी और आईसीयू 24×7 खुले रहते हैं। ओपीडी सोमवार से शनिवार, सुबह 9 से शाम 6 बजे तक।",
+      en: "Yes. Emergency, delivery and ICU are open 24×7. OPD runs Monday to Saturday, 10 AM to 6 PM.",
+      hi: "हाँ। इमरजेंसी, डिलीवरी और आईसीयू 24×7 खुले रहते हैं। ओपीडी सोमवार से शनिवार, सुबह 10 से शाम 6 बजे तक।",
     },
   },
   {

@@ -29,7 +29,7 @@ export function RotatingWords({ words }: { words: string[] }) {
   );
 }
 
-const OPD = { days: [1, 2, 3, 4, 5, 6], open: 9, close: 18 }; // keep in step with hospital.hours.opd
+const OPD = { days: [1, 2, 3, 4, 5, 6], open: 10, close: 18 }; // keep in step with hospital.hours.opd
 
 /** Live Indian time with emergency / OPD status. */
 export function LiveStatus({ lang }: { lang: Locale }) {
