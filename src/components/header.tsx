@@ -32,16 +32,16 @@ export function Header({ lang }: { lang: Locale }) {
     <>
       {/* Emergency strip */}
       <div className="bg-teal-950 text-teal-50 text-[13px]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2">
-          <p className="flex items-center gap-2">
-            <span className="relative flex size-2">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-5">
+          <p className="flex min-w-0 items-center gap-2">
+            <span className="relative flex size-2 shrink-0">
               <span className="absolute inline-flex size-full rounded-full bg-coral-500 animate-pulse-ring" />
               <span className="relative inline-flex size-2 rounded-full bg-coral-500" />
             </span>
-            {ui.emergencyBar[lang]}
+            <span className="truncate">{ui.emergencyBar[lang]}</span>
           </p>
-          <a href={telHref(hospital.emergencyPhone)} className="font-semibold tracking-wide hover:text-white">
-            +91 {hospital.emergencyPhone}
+          <a href={telHref(hospital.emergencyPhone)} className="shrink-0 whitespace-nowrap font-semibold tracking-wide hover:text-white">
+            <span className="hidden sm:inline">+91 </span>{hospital.emergencyPhone}
           </a>
         </div>
       </div>
@@ -52,13 +52,13 @@ export function Header({ lang }: { lang: Locale }) {
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3">
-          <Link href={`/${lang}`} className="flex items-center gap-3">
-            <Image src="/images/logo.png" alt="" width={52} height={47} priority className="h-11 w-auto" />
+          <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <Image src="/images/logo.png" alt="" width={52} height={47} priority className="h-10 w-auto sm:h-11" />
             <span className="leading-tight">
-              <span className="block font-display text-[19px] font-semibold text-teal-900">
+              <span className="block whitespace-nowrap font-display text-[16px] font-semibold text-teal-900 sm:text-[19px]">
                 {hospital.shortName[lang]}
               </span>
-              <span className="block text-[11px] uppercase tracking-[0.18em] text-ink-soft">
+              <span className="block whitespace-nowrap text-[10px] uppercase tracking-[0.12em] text-ink-soft sm:text-[11px] sm:tracking-[0.18em]">
                 {lang === "hi" ? "एंड रिसर्च सेंटर" : "& Research Center"}
               </span>
             </span>
