@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Baby, Check, MapPin, Phone, Plus, ShieldCheck, Siren } from "lucide-react";
+import { ArrowRight, Baby, Check, HeartPulse, Stethoscope, MapPin, Phone, Plus, ShieldCheck, Siren } from "lucide-react";
 import { EcgLine, ServiceMarquee } from "@/components/decor";
 import { LiveStatus, RotatingWords } from "@/components/live";
 import { HealthTools } from "@/components/health-tools";
@@ -32,17 +32,28 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return (
     <>
       {/* HERO */}
-      <section className="anim-zone relative overflow-hidden">
-        <Aurora specks={6} />
+      <section className="anim-zone relative overflow-hidden bg-[linear-gradient(135deg,#fff2e8_0%,#fdf6ee_38%,#e6f6f0_72%,#e2f1fb_100%)]">
+        <Aurora specks={6} tone="sunrise" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div className="animate-rise">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-teal-800 ring-1 ring-ink/5">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-teal-800 shadow-sm ring-1 ring-teal-600/15">
                 <MapPin className="size-4 text-coral-500" /> {ui.hero.eyebrow[lang]}
               </span>
             </div>
             <h1 className="mt-7 font-display text-[3.4rem] font-medium leading-[1.02] text-teal-950 sm:text-7xl">
-              {ui.hero.title1[lang]}
+              <span className="relative inline-block">
+                {ui.hero.title1[lang]}
+                <svg viewBox="0 0 300 24" preserveAspectRatio="none" className="swoosh absolute -bottom-3 left-0 h-4 w-full" aria-hidden>
+                  <defs>
+                    <linearGradient id="swoosh" x1="0" x2="1">
+                      <stop offset="0" stopColor="#ee6c4d" />
+                      <stop offset="1" stopColor="#f6b443" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M4 16 C 70 4, 160 2, 296 12" fill="none" stroke="url(#swoosh)" strokeWidth="7" strokeLinecap="round" pathLength={1} />
+                </svg>
+              </span>
               <br />
               <em className="font-normal not-italic"><RotatingWords words={ui.hero.rotating[lang]} /></em>
             </h1>
@@ -62,8 +73,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </a>
             </div>
             <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
-              {[hospital.hours.emergency[lang], lang === "hi" ? "आईसीयू व वेंटिलेटर" : "ICU & ventilator", lang === "hi" ? "पैथोलॉजी लैब" : "In-house pathology"].map((x) => (
-                <li key={x} className="flex items-center gap-2"><Check className="size-4 text-teal-600" /> {x}</li>
+              {[hospital.hours.emergency[lang], lang === "hi" ? "आईसीयू व वेंटिलेटर" : "ICU & ventilator", lang === "hi" ? "पैथोलॉजी लैब" : "In-house pathology"].map((x, i) => (
+                <li key={x} className="flex items-center gap-2 text-ink">
+                  <span className={`flex size-5 items-center justify-center rounded-full text-white ${["bg-teal-600", "bg-coral-500", "bg-[#e9a23b]"][i]}`}>
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                  {x}
+                </li>
               ))}
             </ul>
             <div className="mt-8"><LiveStatus lang={lang} /></div>
@@ -71,7 +87,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="blob absolute -inset-6 bg-gradient-to-br from-teal-100 via-[#e7f3ef] to-coral-100 opacity-90" aria-hidden />
+            <div className="blob absolute -inset-6 bg-gradient-to-br from-[#8fdcc9] via-[#ffe3a8] to-[#ffb39c] opacity-80" aria-hidden />
+            {/* Cheerful floating icons */}
+            {[
+              { Icon: HeartPulse, c: "bg-coral-500 left-[-1.75rem] top-[30%] float-slower" },
+              { Icon: Baby, c: "bg-[#e9a23b] right-[-1.25rem] top-[55%] float-slow" },
+              { Icon: Stethoscope, c: "bg-teal-600 left-[38%] -top-5 float-slow" },
+            ].map(({ Icon, c }, i) => (
+              <span key={i} className={`absolute z-10 hidden size-12 items-center justify-center rounded-2xl text-white shadow-lg ring-4 ring-white/70 sm:flex ${c}`} aria-hidden>
+                <Icon className="size-6" strokeWidth={1.8} />
+              </span>
+            ))}
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[2.5rem] shadow-[0_40px_80px_-30px_rgba(6,42,41,0.5)]">
               <Image
                 src="/images/building-front.webp"
@@ -82,7 +108,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 className="object-cover object-[50%_35%]"
                 data-parallax="0.06"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-teal-950/50 via-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-teal-950/30 via-transparent" />
             </div>
             <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-4 pr-6 shadow-2xl sm:-left-10">
               <span className="relative flex size-11 items-center justify-center rounded-full bg-coral-100 text-alert">

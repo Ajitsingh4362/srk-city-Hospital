@@ -2,12 +2,19 @@
  * Slow-drifting pastel light behind a section. Drawn with radial gradients rather than
  * CSS blur filters, which are expensive to animate on phones.
  */
-export function Aurora({ className = "", specks = 0 }: { className?: string; specks?: number }) {
+const tones = {
+  soft: ["rgba(205,233,227,0.9)", "rgba(253,228,220,0.9)", "rgba(227,238,252,0.8)"],
+  sunrise: ["rgba(150,225,205,0.75)", "rgba(255,186,160,0.7)", "rgba(255,221,140,0.55)"],
+};
+const glow = (c: string) => `radial-gradient(closest-side, ${c}, transparent)`;
+
+export function Aurora({ className = "", specks = 0, tone = "soft" }: { className?: string; specks?: number; tone?: keyof typeof tones }) {
+  const [a, b, c] = tones[tone];
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden>
-      <div className="aurora-a absolute -left-[15%] -top-[30%] size-[60rem] rounded-full bg-[radial-gradient(closest-side,rgba(205,233,227,0.9),rgba(205,233,227,0))]" />
-      <div className="aurora-b absolute right-[-20%] top-[0%] size-[52rem] rounded-full bg-[radial-gradient(closest-side,rgba(253,228,220,0.9),rgba(253,228,220,0))]" />
-      <div className="aurora-c absolute bottom-[-35%] left-[25%] size-[46rem] rounded-full bg-[radial-gradient(closest-side,rgba(227,238,252,0.8),rgba(227,238,252,0))]" />
+      <div className="aurora-a absolute -left-[15%] -top-[30%] size-[60rem] rounded-full" style={{ background: glow(a) }} />
+      <div className="aurora-b absolute right-[-20%] top-[0%] size-[52rem] rounded-full" style={{ background: glow(b) }} />
+      <div className="aurora-c absolute bottom-[-35%] left-[25%] size-[46rem] rounded-full" style={{ background: glow(c) }} />
       {Array.from({ length: specks }, (_, i) => (
         <span
           key={i}
