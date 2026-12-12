@@ -28,7 +28,7 @@ export default async function FirstAidPage({ params }: PageProps<"/[lang]/first-
       <PageHero eyebrow={hi ? "प्राथमिक उपचार" : "First aid"} title={title[lang]} lead={lead[lang]} />
 
       {/* Jump links */}
-      <nav className="sticky top-[72px] z-30 sm:top-[84px] border-b border-ink/5 bg-sand/90 backdrop-blur">
+      <nav className="sticky top-[76px] z-30 border-b border-ink/5 bg-sand/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 py-3">
           {firstAid.map((f) => (
             <a key={f.slug} href={`#${f.slug}`} className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-teal-900 ring-1 ring-ink/10 hover:ring-teal-700">
