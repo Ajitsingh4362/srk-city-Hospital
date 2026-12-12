@@ -256,7 +256,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* WHY US */}
-      <section className="mx-auto max-w-7xl px-5 py-24">
+      <section className="anim-zone relative isolate mx-auto max-w-7xl px-5 py-24">
+        {/* Hospital seal as a faint, slowly turning watermark */}
+        <div className="pointer-events-none absolute -right-10 top-4 -z-10 hidden sm:block lg:-right-24 lg:-top-6" aria-hidden>
+          <div className="seal-watermark size-[22rem] bg-teal-700 opacity-[0.07] lg:size-[30rem]" />
+        </div>
         <SectionHead eyebrow={s.whyEyebrow[lang]} title={s.whyTitle[lang]} />
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
           {whyUs.map((w, i) => (
