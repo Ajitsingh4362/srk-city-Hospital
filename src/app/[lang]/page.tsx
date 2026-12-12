@@ -15,6 +15,14 @@ import { DoctorCard, Eyebrow, SectionHead, ServiceCard } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
+// One illustration per patient-journey step, in the same order as `journey`
+const JOURNEY_ART = [
+  "/images/journey-call.svg",
+  "/images/journey-consult.svg",
+  "/images/journey-treatment.svg",
+  "/images/journey-recovery.svg",
+];
+
 export async function generateMetadata({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
@@ -251,11 +259,20 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           eyebrow={lang === "hi" ? "कैसे काम करते हैं" : "How it works"}
           title={lang === "hi" ? "पहली कॉल से पूरी रिकवरी तक" : "From first call to full recovery"}
         />
-        <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
-          <div className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-teal-600 via-coral-500 to-teal-600 opacity-40 md:block" aria-hidden />
+        <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {journey.map((j, i) => (
-            <li key={j.title.en} className="reveal relative" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
-              <span className="relative flex size-14 items-center justify-center rounded-full bg-teal-800 font-display text-xl text-white ring-8 ring-sand">
+            <li key={j.title.en} className="reveal group relative" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+              {/* Step illustration (designed in Figma) */}
+              <div className={`relative aspect-[16/10] overflow-hidden rounded-[2rem] sm:aspect-[5/4] ${i % 2 ? "bg-[radial-gradient(circle_at_50%_40%,#fff4ec_0%,#fde4dc_100%)]" : "bg-[radial-gradient(circle_at_50%_40%,#f3fbf8_0%,#dcefe8_100%)]"}`}>
+                <Image
+                  src={JOURNEY_ART[i]}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
+                  className="object-contain object-bottom px-6 pt-5 transition duration-500 group-hover:scale-[1.04]"
+                />
+              </div>
+              <span className="relative -mt-7 ml-6 flex size-14 items-center justify-center rounded-full bg-teal-800 font-display text-xl text-white ring-8 ring-sand">
                 {i + 1}
               </span>
               <h3 className="mt-6 text-lg font-semibold text-teal-950">{j.title[lang]}</h3>
