@@ -53,7 +53,9 @@ export function Header({ lang }: { lang: Locale }) {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3">
           <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <Image src="/images/logo.png" alt="" width={52} height={47} priority className="h-10 w-auto sm:h-11" />
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-4px_rgba(10,63,61,0.35)] ring-2 ring-teal-600/15 sm:size-[60px]">
+              <Image src="/images/logo.png" alt="" width={72} height={65} priority className="h-[42px] w-auto sm:h-[52px]" />
+            </span>
             <span className="leading-tight">
               <span className="block whitespace-nowrap font-display text-[16px] font-semibold text-teal-900 sm:text-[19px]">
                 {hospital.shortName[lang]}
