@@ -1,9 +1,9 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Ambulance, BedDouble, Baby, FlaskConical, Scissors, Siren, Stethoscope, HeartPulse } from "lucide-react";
 import { gallery, type L } from "@/content/site";
 import { ui } from "@/content/ui";
 import { PageHero, SectionHead } from "@/components/ui";
+import { Gallery } from "@/components/gallery";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 const facilities: { icon: typeof Siren; title: L; text: L }[] = [
@@ -43,16 +43,7 @@ export default async function Facilities({ params }: PageProps<"/[lang]/faciliti
 
       <section className="mx-auto max-w-7xl px-5 pb-24">
         <SectionHead eyebrow={lang === "hi" ? "गैलरी" : "Gallery"} title={lang === "hi" ? "अस्पताल की झलक" : "A look inside"} />
-        <div className="mt-12 grid gap-4 sm:grid-cols-3">
-          {gallery.map((g) => (
-            <figure key={g.src} className="group relative aspect-[3/4] overflow-hidden rounded-3xl">
-              <Image src={g.src} alt={g.alt[lang]} fill sizes="(min-width:640px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-teal-950/80 p-5 pt-16 text-sm font-medium text-white">
-                {g.alt[lang]}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <Gallery items={gallery} lang={lang} />
       </section>
     </>
   );

@@ -1,6 +1,7 @@
 import { Phone } from "lucide-react";
 import { hospital, telHref, waHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
+import { HelpChat } from "./help-chat";
 
 function WhatsAppGlyph({ className }: { className?: string }) {
   return (
@@ -13,16 +14,7 @@ function WhatsAppGlyph({ className }: { className?: string }) {
 export function FloatingActions({ lang }: { lang: Locale }) {
   return (
     <>
-      {/* Desktop: floating WhatsApp */}
-      <a
-        href={waHref(lang === "hi" ? "नमस्ते, मुझे अपॉइंटमेंट चाहिए।" : "Hello, I would like an appointment.")}
-        target="_blank"
-        rel="noopener"
-        aria-label="WhatsApp"
-        className="fixed bottom-6 right-6 z-40 hidden size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/20 transition hover:scale-105 md:flex"
-      >
-        <WhatsAppGlyph className="size-7" />
-      </a>
+      <HelpChat lang={lang} />
 
       {/* Mobile: sticky action bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-ink/10 bg-white/95 p-2.5 backdrop-blur md:hidden">

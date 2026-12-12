@@ -54,12 +54,19 @@ export function LiveStatus({ lang }: { lang: Locale }) {
   const day = parts ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday) : -1;
   const hour = parts ? Number(parts.hour) % 24 : -1;
   const opdOpen = OPD.days.includes(day) && hour >= OPD.open && hour < OPD.close;
+  const greeting =
+    hour < 0 ? null
+    : hour >= 5 && hour < 12 ? (lang === "hi" ? "सुप्रभात" : "Good morning")
+    : hour >= 12 && hour < 17 ? (lang === "hi" ? "नमस्कार" : "Good afternoon")
+    : hour >= 17 && hour < 21 ? (lang === "hi" ? "शुभ संध्या" : "Good evening")
+    : (lang === "hi" ? "शुभ रात्रि — रात में भी हम जाग रहे हैं" : "Good night — we're awake for you");
   const time = now
     ? new Intl.DateTimeFormat(lang === "hi" ? "hi-IN" : "en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }).format(now)
     : "—";
 
   return (
     <div className="inline-flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/80 px-4 py-3 text-sm ring-1 ring-ink/5 backdrop-blur">
+      {greeting && <span className="w-full text-[13px] text-ink-soft">{greeting}</span>}
       <span className="font-display text-lg tabular-nums text-teal-950" suppressHydrationWarning>{time}</span>
       <span className="h-4 w-px bg-ink/10" />
       <span className="flex items-center gap-2 font-medium text-teal-800">

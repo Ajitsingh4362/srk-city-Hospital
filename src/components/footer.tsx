@@ -45,6 +45,9 @@ export async function Footer({ lang }: { lang: Locale }) {
               </li>
             ))}
             <li>
+              <Link href={`/${lang}/first-aid`} className="hover:text-white">{lang === "hi" ? "प्राथमिक उपचार" : "First aid"}</Link>
+            </li>
+            <li>
               <Link href={`/${lang}/contact#book`} className="hover:text-white">{ui.book[lang]}</Link>
             </li>
           </ul>

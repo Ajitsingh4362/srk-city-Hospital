@@ -79,6 +79,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 priority
                 sizes="(min-width: 1024px) 560px, 90vw"
                 className="object-cover object-[50%_35%]"
+                data-parallax="0.06"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-teal-950/50 via-transparent" />
             </div>
@@ -262,6 +263,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 ? "दुर्घटना, प्रसव पीड़ा, सीने में दर्द या साँस की तकलीफ़ — सीधे कॉल करें, एम्बुलेंस और टीम तैयार है।"
                 : "Accident, labour pain, chest pain or breathlessness — call us directly; the ambulance and team are ready."}
             </p>
+            <Link href={`/${lang}/first-aid`} className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold transition hover:bg-white hover:text-alert">
+              {lang === "hi" ? "पहुँचने तक क्या करें? प्राथमिक उपचार देखें" : "What to do until you reach us? First aid"} <ArrowRight className="size-4" />
+            </Link>
           </div>
           <a
             href={telHref(hospital.emergencyPhone)}

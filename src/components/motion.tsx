@@ -62,10 +62,18 @@ export function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const update = () => {
       raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+      if (!reduce) {
+        document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
+          const r = el.parentElement!.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          el.style.transform = `translate3d(0, ${(r.top - window.innerHeight / 2) * Number(el.dataset.parallax)}px, 0) scale(1.12)`;
+        });
+      }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
