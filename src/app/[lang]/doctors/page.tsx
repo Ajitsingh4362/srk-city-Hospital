@@ -24,7 +24,7 @@ export default async function Doctors({ params }: PageProps<"/[lang]/doctors">) 
           <article
             key={d.slug}
             id={d.slug}
-            className="grid overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.07] md:grid-cols-[320px_1fr]"
+            className={`grid overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.07] ${i % 2 ? "md:grid-cols-[1fr_320px]" : "md:grid-cols-[320px_1fr]"}`}
           >
             <div className={`relative aspect-[4/5] bg-gradient-to-br from-teal-100 to-teal-50 md:aspect-auto md:min-h-96 ${i % 2 ? "md:order-2" : ""}`}>
               {d.photo ? (

@@ -346,7 +346,7 @@ export const doctors: Doctor[] = [
       en: "Trained at DMCH Darbhanga and PMCH Patna, Dr. Mahto heads the departments of anaesthesiology and critical care medicine, and oversees surgery, ICU and emergency care.",
       hi: "डीएमसीएच दरभंगा और पीएमसीएच पटना से प्रशिक्षित डॉ. महतो एनेस्थीसियोलॉजी व क्रिटिकल केयर विभाग के प्रमुख हैं और सर्जरी, आईसीयू व इमरजेंसी की देखरेख करते हैं।",
     },
-    photo: "/images/dr-shiv-shankar-mahto.webp",
+    photo: "/images/dr-shiv-shankar-mahto-office.webp",
     initials: "SM",
   },
   {
