@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Phone, Clock } from "lucide-react";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { hospital, mapLink, telHref, visibleServices, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
 
@@ -70,6 +70,12 @@ export async function Footer({ lang }: { lang: Locale }) {
                 ))}
               </span>
             </li>
+            {hospital.email && (
+              <li className="flex gap-3">
+                <Mail className="mt-0.5 size-4 shrink-0 text-teal-100" />
+                <a href={`mailto:${hospital.email}`} className="break-all hover:text-white">{hospital.email}</a>
+              </li>
+            )}
             <li className="flex gap-3">
               <Clock className="mt-0.5 size-4 shrink-0 text-teal-100" />
               <span>

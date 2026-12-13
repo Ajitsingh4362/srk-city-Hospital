@@ -43,6 +43,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     logo: `${siteUrl}/images/logo.png`,
     image: `${siteUrl}/images/building-front.webp`,
     telephone: `+91${hospital.phones[0]}`,
+    ...(hospital.email && { email: hospital.email }),
     hasMap: mapLink,
     address: {
       "@type": "PostalAddress",

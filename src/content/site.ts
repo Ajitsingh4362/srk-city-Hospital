@@ -27,10 +27,10 @@ export const hospital = {
     en: "Shankar Chowk, Dumra, Sitamarhi, Bihar",
     hi: "शंकर चौक, डुमरा, सीतामढ़ी, बिहार",
   },
-  phones: ["9771725892", "8969538229"],
-  emergencyPhone: "9771725892",
-  whatsapp: "919771725892",
-  email: "", // add when the client shares it
+  phones: ["7970786440", "9472026402"],
+  emergencyPhone: "7970786440",
+  whatsapp: "917970786440",
+  email: "srkcityhospitlandresearchcenter@gmail.com",
   mapQuery: "SRK City Hospital Shankar Chowk Dumra Sitamarhi Bihar",
   hours: {
     opd: { en: "OPD: Mon – Sat, 10:00 AM – 6:00 PM", hi: "ओपीडी: सोम – शनि, सुबह 10 – शाम 6 बजे" },

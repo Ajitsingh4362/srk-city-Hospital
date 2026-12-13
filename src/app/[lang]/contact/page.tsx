@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Clock, MapPin, Phone, Siren } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Siren } from "lucide-react";
 import { hospital, mapEmbed, mapLink, telHref } from "@/content/site";
 import { ui } from "@/content/ui";
 import { AppointmentForm } from "@/components/appointment-form";
@@ -22,6 +22,12 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
       icon: Phone, label: ui.footer.reach[lang],
       body: hospital.phones.map((p) => <a key={p} href={telHref(p)} className="block font-semibold text-teal-950 hover:text-teal-700">+91 {p}</a>),
     },
+    ...(hospital.email
+      ? [{
+          icon: Mail, label: lang === "hi" ? "ईमेल" : "Email",
+          body: <a href={`mailto:${hospital.email}`} className="break-all text-[15px] font-semibold text-teal-950 hover:text-teal-700">{hospital.email}</a>,
+        }]
+      : []),
     { icon: Clock, label: ui.footer.timings[lang], body: <p className="text-ink-soft">{hospital.hours.emergency[lang]}<br />{hospital.hours.opd[lang]}</p> },
     {
       icon: MapPin, label: ui.sections.visitEyebrow[lang],

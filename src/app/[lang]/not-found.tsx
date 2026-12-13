@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hospital, telHref } from "@/content/site";
 
 export default function NotFound() {
   return (
@@ -15,7 +16,7 @@ export default function NotFound() {
       <p className="mt-2 text-ink-soft">This page has no pulse — but our emergency team always does.</p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         <Link href="/" className="rounded-full bg-teal-800 px-6 py-3 font-semibold text-white">होम · Home</Link>
-        <a href="tel:+919771725892" className="rounded-full bg-alert px-6 py-3 font-semibold text-white">इमरजेंसी · 9771725892</a>
+        <a href={telHref(hospital.emergencyPhone)} className="rounded-full bg-alert px-6 py-3 font-semibold text-white">इमरजेंसी · {hospital.emergencyPhone}</a>
       </div>
     </section>
   );
