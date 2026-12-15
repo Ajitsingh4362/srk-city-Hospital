@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { visibleDoctors } from "@/content/site";
 import { ui } from "@/content/ui";
-import { PageHero } from "@/components/ui";
+import { DegreeBadges, DoctorAvatar, PageHero } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/doctors">) {
@@ -18,30 +18,24 @@ export default async function Doctors({ params }: PageProps<"/[lang]/doctors">) 
 
   return (
     <>
-      <PageHero eyebrow={ui.sections.doctorsEyebrow[lang]} title={ui.pages.doctorsTitle[lang]} lead={ui.pages.doctorsLead[lang]} />
-      <section className="mx-auto max-w-7xl space-y-8 px-5 py-20">
-        {visibleDoctors().map((d, i) => (
-          <article
-            key={d.slug}
-            id={d.slug}
-            className={`grid overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.07] ${i % 2 ? "md:grid-cols-[1fr_320px]" : "md:grid-cols-[320px_1fr]"}`}
-          >
-            <div className={`relative aspect-[4/5] bg-gradient-to-br from-teal-100 to-teal-50 md:aspect-auto md:min-h-96 ${i % 2 ? "md:order-2" : ""}`}>
+      <PageHero lang={lang} eyebrow={ui.sections.doctorsEyebrow[lang]} title={ui.pages.doctorsTitle[lang]} lead={ui.pages.doctorsLead[lang]} />
+      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-20 lg:grid-cols-2">
+        {visibleDoctors().map((d) => (
+          <article key={d.slug} id={d.slug} className="reveal scroll-mt-28 overflow-hidden rounded-[2rem] bg-white p-3 ring-1 ring-ink/[0.07]">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-[1.5rem] sm:aspect-[16/11]">
               {d.photo ? (
-                <Image src={d.photo} alt={d.name[lang]} fill sizes="(min-width:768px) 320px, 100vw" className="object-cover object-top" />
+                <Image src={d.photo} alt={d.name[lang]} fill sizes="(min-width:1024px) 600px, 100vw" className="object-cover object-[50%_25%]" />
               ) : (
-                <div className="flex size-full items-center justify-center">
-                  <span className="flex size-36 items-center justify-center rounded-full bg-white font-display text-5xl text-teal-700">{d.initials}</span>
-                </div>
+                <DoctorAvatar d={d} size="lg" />
               )}
+              <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-accent-600 shadow">{d.role[lang]}</span>
             </div>
-            <div className="flex flex-col justify-center p-8 sm:p-12">
-              <span className="w-fit rounded-full bg-coral-100 px-3 py-1 text-xs font-semibold text-coral-600">{d.role[lang]}</span>
-              <h2 className="mt-4 font-display text-4xl text-teal-950">{d.name[lang]}</h2>
-              <p className="mt-2 font-medium text-teal-700">{d.speciality[lang]}</p>
-              <p className="mt-2 text-sm text-ink-soft">{d.degrees}</p>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{d.bio[lang]}</p>
-              <Link href={`/${lang}/contact#book`} className="mt-8 w-fit rounded-full bg-teal-800 px-6 py-3 font-semibold text-white transition hover:bg-teal-900">
+            <div className="p-5 sm:p-7">
+              <h2 className="font-display text-3xl font-semibold text-brand-950 sm:text-4xl">{d.name[lang]}</h2>
+              <p className="mt-2 font-medium text-brand-700">{d.speciality[lang]}</p>
+              <div className="mt-4"><DegreeBadges degrees={d.degrees} /></div>
+              <p className="mt-5 leading-relaxed text-ink-soft">{d.bio[lang]}</p>
+              <Link href={`/${lang}/contact#book`} className="mt-7 inline-flex w-fit rounded-full bg-brand-800 px-6 py-3 font-semibold text-white transition hover:bg-brand-900">
                 {ui.book[lang]}
               </Link>
             </div>

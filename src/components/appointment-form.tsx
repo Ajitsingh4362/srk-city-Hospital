@@ -46,7 +46,7 @@ export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaul
   }
 
   const field =
-    "w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-[15px] outline-none transition placeholder:text-ink-soft/50 focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10";
+    "w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-[15px] outline-none transition placeholder:text-ink-soft/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10";
   const label = "mb-1.5 block text-sm font-medium text-ink-soft";
 
   return (
@@ -79,11 +79,11 @@ export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaul
       <div className="sm:col-span-2">
         {error && <p className="mb-3 text-sm font-medium text-alert">{error}</p>}
         {sent && (
-          <p className="mb-3 flex items-center gap-2 text-sm font-medium text-teal-700">
+          <p className="mb-3 flex items-center gap-2 text-sm font-medium text-brand-700">
             <CheckCircle2 className="size-4" /> {f.sent[lang]}
           </p>
         )}
-        <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-800 px-6 py-3.5 font-semibold text-white transition hover:bg-teal-900 sm:w-auto">
+        <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-6 py-3.5 font-semibold text-white transition hover:bg-brand-900 sm:w-auto">
           <Send className="size-4" /> {f.submit[lang]}
         </button>
         <p className="mt-3 text-xs text-ink-soft">{f.note[lang]}</p>

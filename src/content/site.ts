@@ -19,6 +19,7 @@ export const features = {
 export const hospital = {
   name: { en: "SRK City Hospital & Research Center", hi: "एसआरके सिटी हॉस्पिटल एंड रिसर्च सेंटर" },
   shortName: { en: "SRK City Hospital", hi: "एसआरके सिटी हॉस्पिटल" },
+  place: { en: "Dumra, Sitamarhi", hi: "डुमरा, सीतामढ़ी" },
   tagline: {
     en: "Surgery, maternity, ICU & 24×7 emergency — under one roof in Sitamarhi",
     hi: "सर्जरी, प्रसूति, आईसीयू और 24×7 इमरजेंसी — सीतामढ़ी में एक ही छत के नीचे",
@@ -27,14 +28,26 @@ export const hospital = {
     en: "Shankar Chowk, Dumra, Sitamarhi, Bihar",
     hi: "शंकर चौक, डुमरा, सीतामढ़ी, बिहार",
   },
+  /** Used in Google's address data. */
+  street: "Shankar Chowk, Dumra",
+  city: "Sitamarhi",
   phones: ["7970786440", "9472026402"],
   emergencyPhone: "7970786440",
+  /** Emergency helpline numbers, in the order they should be tried. */
+  emergencyPhones: ["7970786440", "9472026402"],
   whatsapp: "917970786440",
   email: "srkcityhospitlandresearchcenter@gmail.com",
   mapQuery: "SRK City Hospital Shankar Chowk Dumra Sitamarhi Bihar",
   hours: {
     opd: { en: "OPD: Mon – Sat, 10:00 AM – 6:00 PM", hi: "ओपीडी: सोम – शनि, सुबह 10 – शाम 6 बजे" },
     emergency: { en: "Emergency, ICU & delivery: open 24×7", hi: "इमरजेंसी, आईसीयू और डिलीवरी: 24×7 खुला" },
+  },
+  /** Shown on the About page. */
+  owner: {
+    name: { en: "Dr. Shabnam Ara", hi: "डॉ. शबनम आरा" },
+    role: { en: "Director, SRK City Hospital", hi: "निदेशक, एसआरके सिटी हॉस्पिटल" },
+    phone: "7970786440",
+    photo: "/images/dr-shabnam-ara-clinic.webp",
   },
 };
 
@@ -54,7 +67,10 @@ export type Service = {
   title: L;
   short: L;
   body: L;
+  /** Conditions and operations treated in this department. */
+  treats: L[];
   points: L[];
+  image?: string;
   featured?: boolean;
   dental?: boolean;
 };
@@ -73,6 +89,12 @@ export const services: Service[] = [
       en: "Our maternity unit is ready day and night. Normal deliveries are handled in a dedicated labour room, and if a cesarean section becomes necessary, the operation theatre and anaesthesia team are available on the spot — no transfer, no delay.",
       hi: "हमारी प्रसूति यूनिट दिन-रात तैयार रहती है। नॉर्मल डिलीवरी अलग लेबर रूम में होती है, और ज़रूरत पड़ने पर सिजेरियन के लिए ऑपरेशन थिएटर व एनेस्थीसिया टीम वहीं उपलब्ध रहती है — न रेफर, न देरी।",
     },
+    treats: [
+      { en: "Normal delivery", hi: "नॉर्मल डिलीवरी" },
+      { en: "Cesarean section", hi: "सिजेरियन ऑपरेशन" },
+      { en: "Pregnancy check-ups", hi: "गर्भावस्था जाँच" },
+      { en: "Care after delivery", hi: "प्रसव के बाद देखभाल" },
+    ],
     points: [
       { en: "24-hour normal & cesarean delivery", hi: "24 घंटे नॉर्मल व सिजेरियन डिलीवरी" },
       { en: "On-site anaesthesia & critical care", hi: "अस्पताल में ही एनेस्थीसिया व क्रिटिकल केयर" },
@@ -92,6 +114,11 @@ export const services: Service[] = [
       en: "Many operations that once needed a large incision can now be done through a few small cuts using a camera (laparoscope). Patients usually feel less pain, lose less blood and return home sooner.",
       hi: "जिन ऑपरेशनों में पहले बड़ा चीरा लगता था, वे अब कैमरे (दूरबीन) की मदद से कुछ छोटे छेदों से किए जा सकते हैं। इसमें आमतौर पर दर्द कम होता है, खून कम बहता है और मरीज़ जल्दी घर लौटते हैं।",
     },
+    treats: [
+      { en: "Gallbladder", hi: "पित्त की थैली" },
+      { en: "Appendix", hi: "अपेंडिक्स" },
+      { en: "Hernia", hi: "हर्निया" },
+    ],
     points: [
       { en: "Gallbladder, appendix, hernia and more", hi: "पित्त की थैली, अपेंडिक्स, हर्निया आदि" },
       { en: "Shorter hospital stay", hi: "अस्पताल में कम दिन रुकना" },
@@ -111,6 +138,11 @@ export const services: Service[] = [
       en: "Gallstones can cause pain in the upper abdomen, vomiting and indigestion. After an ultrasound and consultation, our surgeons advise the right treatment, including laparoscopic removal of the gallbladder where needed.",
       hi: "पित्त की पथरी से पेट के ऊपरी हिस्से में दर्द, उल्टी और अपच हो सकती है। अल्ट्रासाउंड और परामर्श के बाद हमारे सर्जन सही इलाज की सलाह देते हैं, ज़रूरत पड़ने पर दूरबीन विधि से ऑपरेशन भी।",
     },
+    treats: [
+      { en: "Gallstones", hi: "पित्त की पथरी" },
+      { en: "Upper abdominal pain", hi: "पेट के ऊपरी हिस्से में दर्द" },
+      { en: "Vomiting and indigestion", hi: "उल्टी और अपच" },
+    ],
     points: [
       { en: "Consultation and investigations", hi: "परामर्श और जाँच" },
       { en: "Laparoscopic cholecystectomy", hi: "दूरबीन से पित्त की थैली का ऑपरेशन" },
@@ -130,6 +162,12 @@ export const services: Service[] = [
       en: "Kidney stones can cause severe back and side pain, burning urine or blood in the urine. Depending on the size and position of the stone, our team advises medicine or machine-assisted removal.",
       hi: "किडनी की पथरी से कमर व पेट के किनारे तेज़ दर्द, पेशाब में जलन या खून आ सकता है। पथरी के आकार और जगह के अनुसार दवा या मशीन द्वारा ऑपरेशन की सलाह दी जाती है।",
     },
+    treats: [
+      { en: "Kidney stone", hi: "किडनी की पथरी" },
+      { en: "Urinary stone", hi: "मूत्र-पथरी" },
+      { en: "Back and side pain", hi: "कमर व पेट के किनारे दर्द" },
+      { en: "Burning or blood in urine", hi: "पेशाब में जलन या खून" },
+    ],
     points: [
       { en: "Evaluation of stone size and position", hi: "पथरी के आकार व जगह की जाँच" },
       { en: "Machine-assisted stone removal", hi: "मशीन द्वारा पथरी निकालना" },
@@ -148,6 +186,11 @@ export const services: Service[] = [
       en: "For conditions such as fibroids, heavy bleeding or prolapse, removal of the uterus may be advised. We explain every option clearly and plan surgery only when it is the right choice for the patient.",
       hi: "फाइब्रॉइड, ज़्यादा ब्लीडिंग या बच्चेदानी खिसकने जैसी समस्याओं में बच्चेदानी निकालने की सलाह दी जा सकती है। हम हर विकल्प साफ़-साफ़ समझाते हैं और ऑपरेशन तभी करते हैं जब वह मरीज़ के लिए सही हो।",
     },
+    treats: [
+      { en: "Fibroids", hi: "फाइब्रॉइड" },
+      { en: "Heavy bleeding", hi: "ज़्यादा ब्लीडिंग" },
+      { en: "Uterine prolapse", hi: "बच्चेदानी खिसकना" },
+    ],
     points: [
       { en: "Detailed consultation", hi: "विस्तृत परामर्श" },
       { en: "Safe anaesthesia and monitoring", hi: "सुरक्षित एनेस्थीसिया और निगरानी" },
@@ -167,6 +210,11 @@ export const services: Service[] = [
       en: "Critically ill patients are cared for in our ICU under the supervision of a specialist in anaesthesiology and critical care medicine, with continuous monitoring and ventilator support when required.",
       hi: "गंभीर मरीज़ों की देखभाल हमारे आईसीयू में एनेस्थीसियोलॉजी व क्रिटिकल केयर विशेषज्ञ की देखरेख में होती है — लगातार मॉनिटरिंग और ज़रूरत पड़ने पर वेंटिलेटर के साथ।",
     },
+    treats: [
+      { en: "Critically ill patients", hi: "गंभीर मरीज़" },
+      { en: "Breathing support", hi: "साँस की सहायता (वेंटिलेटर)" },
+      { en: "Care after major surgery", hi: "बड़े ऑपरेशन के बाद देखभाल" },
+    ],
     points: [
       { en: "Critical care specialist on site", hi: "क्रिटिकल केयर विशेषज्ञ उपलब्ध" },
       { en: "Ventilator support", hi: "वेंटिलेटर सुविधा" },
@@ -186,6 +234,11 @@ export const services: Service[] = [
       en: "Our emergency department never closes. Accident and trauma patients are stabilised immediately, with operation theatre, ICU and pathology available in the same building.",
       hi: "हमारा इमरजेंसी विभाग कभी बंद नहीं होता। दुर्घटना और चोट के मरीज़ों को तुरंत संभाला जाता है — ऑपरेशन थिएटर, आईसीयू और पैथोलॉजी उसी बिल्डिंग में उपलब्ध हैं।",
     },
+    treats: [
+      { en: "Accidents", hi: "दुर्घटना" },
+      { en: "Injuries", hi: "चोट" },
+      { en: "Sudden illness", hi: "अचानक बीमारी" },
+    ],
     points: [
       { en: "Open 24 hours, 365 days", hi: "24 घंटे, 365 दिन खुला" },
       { en: "Trauma and accident care", hi: "ट्रॉमा व दुर्घटना का इलाज" },
@@ -205,6 +258,11 @@ export const services: Service[] = [
       en: "From hernia and appendix to major abdominal surgery, our operation theatres and surgical team handle a wide range of procedures, supported by in-house anaesthesia and ICU care.",
       hi: "हर्निया और अपेंडिक्स से लेकर पेट की बड़ी सर्जरी तक, हमारे ऑपरेशन थिएटर और सर्जिकल टीम कई तरह के ऑपरेशन करते हैं — अस्पताल में ही एनेस्थीसिया और आईसीयू सपोर्ट के साथ।",
     },
+    treats: [
+      { en: "Hernia", hi: "हर्निया" },
+      { en: "Appendix", hi: "अपेंडिक्स" },
+      { en: "Abdominal surgery", hi: "पेट की सर्जरी" },
+    ],
     points: [
       { en: "Modern operation theatres", hi: "आधुनिक ऑपरेशन थिएटर" },
       { en: "Hernia, appendix, abdominal surgery", hi: "हर्निया, अपेंडिक्स, पेट की सर्जरी" },
@@ -224,6 +282,11 @@ export const services: Service[] = [
       en: "An in-house pathology unit means faster reports and quicker treatment decisions, especially in emergencies and before surgery.",
       hi: "अस्पताल में ही पैथोलॉजी होने से रिपोर्ट जल्दी मिलती है और इलाज का फ़ैसला तेज़ी से होता है — खासकर इमरजेंसी और ऑपरेशन से पहले।",
     },
+    treats: [
+      { en: "Blood tests", hi: "खून की जाँच" },
+      { en: "Urine tests", hi: "पेशाब की जाँच" },
+      { en: "Pre-operative tests", hi: "ऑपरेशन से पहले की जाँच" },
+    ],
     points: [
       { en: "Routine blood and urine tests", hi: "खून और पेशाब की सामान्य जाँच" },
       { en: "Pre-operative investigations", hi: "ऑपरेशन से पहले की जाँचें" },
@@ -242,6 +305,11 @@ export const services: Service[] = [
       en: "Regular check-ups catch problems like diabetes, blood pressure and anaemia early. Our health check-up covers consultation and the essential tests in one visit.",
       hi: "नियमित जाँच से शुगर, बीपी और खून की कमी जैसी समस्याएँ जल्दी पकड़ में आती हैं। हमारे हेल्थ चेकअप में एक ही बार में परामर्श और ज़रूरी जाँचें हो जाती हैं।",
     },
+    treats: [
+      { en: "Diabetes", hi: "शुगर" },
+      { en: "Blood pressure", hi: "बीपी" },
+      { en: "Anaemia", hi: "खून की कमी" },
+    ],
     points: [
       { en: "Doctor consultation", hi: "डॉक्टर से परामर्श" },
       { en: "Essential blood tests", hi: "ज़रूरी खून की जाँच" },
@@ -260,6 +328,12 @@ export const services: Service[] = [
       en: "Our OPD treats common and chronic illnesses — fever, infections, diabetes, blood pressure, stomach problems and more — and admits patients when closer care is needed.",
       hi: "हमारी ओपीडी में सामान्य और पुरानी बीमारियों का इलाज होता है — बुखार, संक्रमण, शुगर, बीपी, पेट की समस्याएँ आदि — और ज़रूरत पड़ने पर भर्ती की सुविधा।",
     },
+    treats: [
+      { en: "Fever", hi: "बुखार" },
+      { en: "Infections", hi: "संक्रमण" },
+      { en: "Diabetes and BP", hi: "शुगर और बीपी" },
+      { en: "Stomach problems", hi: "पेट की समस्याएँ" },
+    ],
     points: [
       { en: "Daily OPD", hi: "रोज़ ओपीडी" },
       { en: "Chronic disease management", hi: "पुरानी बीमारियों का इलाज" },
@@ -279,6 +353,12 @@ export const services: Service[] = [
       en: "Complete dental treatment under one roof — saving decayed teeth with root canal treatment, painless extraction, implants, crowns, braces for crooked teeth and cosmetic smile design. Free dental check-up every Tuesday.",
       hi: "दाँतों का संपूर्ण इलाज एक ही जगह — रूट कैनाल से सड़े दाँत बचाना, बिना दर्द दाँत निकालना, इम्प्लांट, कैप, टेढ़े दाँतों के लिए तार और मुस्कान सुधार। हर मंगलवार निःशुल्क दंत जाँच।",
     },
+    treats: [
+      { en: "Root canal", hi: "रूट कैनाल" },
+      { en: "Tooth extraction", hi: "दाँत निकालना" },
+      { en: "Implants and crowns", hi: "इम्प्लांट व कैप" },
+      { en: "Braces", hi: "टेढ़े दाँतों के लिए तार" },
+    ],
     points: [
       { en: "Root canal & painless extraction", hi: "रूट कैनाल व बिना दर्द दाँत निकालना" },
       { en: "Dental implants & crowns", hi: "डेंटल इम्प्लांट व कैप" },
@@ -297,6 +377,10 @@ export const services: Service[] = [
       en: "In an emergency, call our helpline. Our ambulance brings the patient to the hospital, where the emergency team is ready on arrival.",
       hi: "इमरजेंसी में हमारी हेल्पलाइन पर कॉल करें। एम्बुलेंस मरीज़ को अस्पताल लाती है, जहाँ पहुँचते ही इमरजेंसी टीम तैयार रहती है।",
     },
+    treats: [
+      { en: "Emergency pick-up", hi: "इमरजेंसी में मरीज़ को लाना" },
+      { en: "Accident cases", hi: "दुर्घटना के मामले" },
+    ],
     points: [
       { en: "Available 24×7", hi: "24×7 उपलब्ध" },
       { en: "Direct to emergency", hi: "सीधे इमरजेंसी तक" },
@@ -312,6 +396,8 @@ export type Doctor = {
   name: L;
   role: L;
   degrees: string;
+  /** Short qualification line for small badges. */
+  short: string;
   speciality: L;
   bio: L;
   photo?: string;
@@ -325,6 +411,7 @@ export const doctors: Doctor[] = [
     name: { en: "Dr. Shabnam Ara", hi: "डॉ. शबनम आरा" },
     role: { en: "Director", hi: "निदेशक" },
     degrees: "BAMS (NAMCH, Muzaffarpur) · Reg. No. 3606",
+    short: "BAMS (NAMCH)",
     speciality: { en: "Hospital Director · Consultant Ayurvedic Physician", hi: "अस्पताल निदेशक · आयुर्वेदिक चिकित्सक" },
     bio: {
       en: "Dr. Shabnam Ara leads SRK City Hospital with one aim: that families of Sitamarhi get complete, honest and affordable treatment close to home. She also consults in Ayurveda for general health, women's health, lifestyle disorders and wellness.",
@@ -338,6 +425,7 @@ export const doctors: Doctor[] = [
     name: { en: "Dr. Shiv Shankar Mahto", hi: "डॉ. शिव शंकर महतो" },
     role: { en: "Chief Medical Officer", hi: "मुख्य चिकित्सा अधिकारी" },
     degrees: "MBBS (DMCH, Darbhanga) · DA (PMCH, Patna)",
+    short: "MBBS · DA (PMCH)",
     speciality: {
       en: "General Physician & Surgeon · Anaesthesiology & Critical Care",
       hi: "जेनरल फिजिशियन एवं सर्जन · एनेस्थीसियोलॉजी व क्रिटिकल केयर",
@@ -355,6 +443,7 @@ export const doctors: Doctor[] = [
     name: { en: "Dr. Preeti Rajguru", hi: "डॉ. प्रीति राजगुरु" },
     role: { en: "Dental Surgeon", hi: "दंत चिकित्सक" },
     degrees: "BDS (Govt. Dental College, Mumbai) · MDS (Govt. College & Research Institute, Bangalore) · Ex-Resident (YCM, Pune)",
+    short: "BDS · MDS",
     speciality: { en: "Dentistry", hi: "दंत चिकित्सा" },
     bio: {
       en: "Dr. Rajguru provides complete dental care, from root canal treatment and implants to braces and smile design.",
@@ -435,10 +524,15 @@ export const faqs: { q: L; a: L }[] = [
   },
 ];
 
-export const gallery: { src: string; alt: L; wide?: boolean }[] = [
-  { src: "/images/building-front.webp", alt: { en: "Hospital main entrance", hi: "अस्पताल का मुख्य द्वार" } },
-  { src: "/images/building-street.webp", alt: { en: "Hospital building, Shankar Chowk", hi: "अस्पताल भवन, शंकर चौक" } },
-  { src: "/images/reception.webp", alt: { en: "Reception and registration desk", hi: "रिसेप्शन और रजिस्ट्रेशन डेस्क" } },
+/**
+ * Real photos of the hospital, shown on the Gallery page.
+ * w and h are the image size in pixels.
+ */
+export type GalleryPhoto = { src: string; alt: L; w: number; h: number };
+export const gallery: GalleryPhoto[] = [
+  { src: "/images/building-front.webp", w: 900, h: 1600, alt: { en: "Hospital main entrance", hi: "अस्पताल का मुख्य द्वार" } },
+  { src: "/images/reception.webp", w: 1100, h: 1467, alt: { en: "Reception and registration desk", hi: "रिसेप्शन और रजिस्ट्रेशन डेस्क" } },
+  { src: "/images/building-street.webp", w: 900, h: 1600, alt: { en: "Hospital building, Shankar Chowk", hi: "अस्पताल भवन, शंकर चौक" } },
 ];
 
 /** Quick "what's the problem?" chips on the home page, each leading to a service. */

@@ -7,7 +7,9 @@ import { useEffect, useRef } from "react";
  * Page-wide motion helpers, mounted once in the layout:
  * - `.reveal` elements fade up the first time they scroll into view;
  * - `.anim-zone` sections pause their looping animations while off screen (saves battery and CPU);
- * - on mouse devices, `.spotlight` cards glow and `.tilt` cards lean towards the pointer.
+ * - on mouse devices, `.spotlight` cards glow and `.tilt` cards lean towards the pointer;
+ *   inside a `.pointer-zone`, `.depth` layers drift with the pointer and `.pointer-glow` follows it;
+ *   `.magnetic` buttons lean a little towards the pointer.
  * Content stays visible if JavaScript is off (see globals.css).
  */
 export function RevealObserver() {
@@ -43,13 +45,53 @@ export function RevealObserver() {
 
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let tilted: HTMLElement | null = null;
+    let zone: HTMLElement | null = null;
+    let magnet: HTMLElement | null = null;
     let frame = 0;
     let last: PointerEvent | null = null;
+    const clearZone = () => {
+      if (!zone) return;
+      zone.classList.remove("pointer-on");
+      zone.style.setProperty("--mx", "0");
+      zone.style.setProperty("--my", "0");
+      zone = null;
+    };
+    const clearMagnet = () => {
+      if (!magnet) return;
+      magnet.style.removeProperty("--tx");
+      magnet.style.removeProperty("--ty");
+      magnet = null;
+    };
     const apply = () => {
       frame = 0;
       const e = last!;
       const target = e.target as Element | null;
+
+      // .pointer-zone: layers marked .depth drift with the pointer, and a glow follows it
+      const z = still ? null : target?.closest?.<HTMLElement>(".pointer-zone") ?? null;
+      if (zone && zone !== z) clearZone();
+      if (z) {
+        const r = z.getBoundingClientRect();
+        z.classList.add("pointer-on");
+        z.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+        z.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+        z.style.setProperty("--gx", `${e.clientX - r.left}px`);
+        z.style.setProperty("--gy", `${e.clientY - r.top}px`);
+        zone = z;
+      }
+
+      // .magnetic: the element leans a little towards the pointer
+      const m = still ? null : target?.closest?.<HTMLElement>(".magnetic") ?? null;
+      if (magnet && magnet !== m) clearMagnet();
+      if (m) {
+        const r = m.getBoundingClientRect();
+        m.style.setProperty("--tx", `${((e.clientX - r.left) / r.width - 0.5) * 14}px`);
+        m.style.setProperty("--ty", `${((e.clientY - r.top) / r.height - 0.5) * 10}px`);
+        magnet = m;
+      }
+
       const spot = target?.closest?.<HTMLElement>(".spotlight");
       if (spot) {
         const r = spot.getBoundingClientRect();
@@ -72,10 +114,17 @@ export function RevealObserver() {
       last = e;
       if (!frame) frame = requestAnimationFrame(apply);
     };
+    // Pointer left the window: let everything settle back
+    const onLeave = () => {
+      clearZone();
+      clearMagnet();
+    };
     document.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
@@ -112,7 +161,7 @@ export function ScrollProgress() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]">
-      <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-teal-600 via-coral-500 to-coral-600" />
+      <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-brand-600 via-accent-500 to-accent-600" />
     </div>
   );
 }

@@ -8,6 +8,7 @@ export const ui = {
     services: { en: "Services", hi: "सेवाएँ" },
     doctors: { en: "Doctors", hi: "डॉक्टर" },
     facilities: { en: "Facilities", hi: "सुविधाएँ" },
+    gallery: { en: "Gallery", hi: "गैलरी" },
     contact: { en: "Contact", hi: "संपर्क" },
   },
   book: { en: "Book Appointment", hi: "अपॉइंटमेंट बुक करें" },
@@ -21,7 +22,6 @@ export const ui = {
   hero: {
     eyebrow: { en: "Dumra, Sitamarhi · Open 24×7", hi: "डुमरा, सीतामढ़ी · 24×7 खुला" },
     title1: { en: "Complete care,", hi: "पूरा इलाज," },
-    title2: { en: "close to home.", hi: "घर के पास।" },
     rotating: { en: ["close to home.", "every hour.", "with kindness."], hi: ["घर के पास।", "हर पल साथ।", "भरोसे के साथ।"] },
     sub: {
       en: "Surgery, maternity, ICU, pathology and round-the-clock emergency — all in one hospital at Shankar Chowk, Dumra.",
@@ -36,11 +36,17 @@ export const ui = {
     whyTitle: { en: "A hospital Sitamarhi can rely on", hi: "सीतामढ़ी का भरोसेमंद अस्पताल" },
     doctorsEyebrow: { en: "Our doctors", hi: "हमारे डॉक्टर" },
     doctorsTitle: { en: "Experienced hands, caring hearts", hi: "अनुभवी हाथ, संवेदनशील दिल" },
-    maternityEyebrow: { en: "Maternity", hi: "प्रसूति" },
-    maternityTitle: { en: "Safe delivery, any hour of the day", hi: "सुरक्षित प्रसव, दिन हो या रात" },
-    maternityText: {
+    womenEyebrow: { en: "Maternity", hi: "प्रसूति" },
+    womenTitle: { en: "Safe delivery, any hour of the day", hi: "सुरक्षित प्रसव, दिन हो या रात" },
+    womenText: {
       en: "Labour room, operation theatre, anaesthesia and ICU — all ready 24 hours, so mother and baby are never more than a few steps from the care they need.",
       hi: "लेबर रूम, ऑपरेशन थिएटर, एनेस्थीसिया और आईसीयू — सब 24 घंटे तैयार, ताकि माँ और बच्चे को ज़रूरी इलाज बस कुछ कदम दूर मिले।",
+    },
+    surgeryEyebrow: { en: "Surgery & critical care", hi: "सर्जरी व क्रिटिकल केयर" },
+    surgeryTitle: { en: "Smaller cuts. Safer surgery. Faster recovery.", hi: "छोटा चीरा। सुरक्षित ऑपरेशन। जल्दी आराम।" },
+    surgeryText: {
+      en: "Many operations no longer need a big cut. With laparoscopic (keyhole) surgery, in-house anaesthesia and an ICU with ventilator in the same building, surgery is safer and recovery is quicker.",
+      hi: "अब कई ऑपरेशनों में बड़े चीरे की ज़रूरत नहीं होती। दूरबीन विधि से ऑपरेशन, अस्पताल में ही एनेस्थीसिया और उसी बिल्डिंग में वेंटिलेटर सहित आईसीयू से ऑपरेशन ज़्यादा सुरक्षित होता है और रिकवरी जल्दी।",
     },
     faqEyebrow: { en: "Questions", hi: "सवाल-जवाब" },
     faqTitle: { en: "Frequently asked", hi: "अक्सर पूछे जाने वाले सवाल" },
@@ -114,6 +120,7 @@ export const ui = {
       hi: "अपॉइंटमेंट लें, सवाल पूछें या अस्पताल का रास्ता देखें।",
     },
     whatWeOffer: { en: "What's included", hi: "क्या शामिल है" },
+    weTreat: { en: "What we treat", hi: "किन समस्याओं का इलाज" },
     otherServices: { en: "Other services", hi: "अन्य सेवाएँ" },
     notFound: { en: "Page not found", hi: "पेज नहीं मिला" },
     backHome: { en: "Back to home", hi: "होम पर जाएँ" },

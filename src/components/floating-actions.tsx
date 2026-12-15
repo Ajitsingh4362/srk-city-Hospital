@@ -19,7 +19,7 @@ export function FloatingActions({ lang }: { lang: Locale }) {
       {/* Mobile: sticky action bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-ink/10 bg-white p-2.5 md:hidden">
         <a href={telHref(hospital.emergencyPhone)} className="flex items-center justify-center gap-2 rounded-xl bg-alert py-3 text-[15px] font-semibold text-white">
-          <Phone className="size-4" /> {ui.callNow[lang]}
+          <Phone className="ring-shake size-4" /> {ui.callNow[lang]}
         </a>
         <a
           href={waHref(lang === "hi" ? "नमस्ते, मुझे अपॉइंटमेंट चाहिए।" : "Hello, I would like an appointment.")}

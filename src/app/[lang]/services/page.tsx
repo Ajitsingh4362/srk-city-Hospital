@@ -15,10 +15,10 @@ export default async function Services({ params }: PageProps<"/[lang]/services">
   if (!isLocale(lang)) notFound();
   return (
     <>
-      <PageHero eyebrow={ui.sections.servicesEyebrow[lang]} title={ui.pages.servicesTitle[lang]} lead={ui.pages.servicesLead[lang]} />
-      <section className="mx-auto grid max-w-7xl gap-5 px-5 py-20 sm:grid-cols-2 lg:grid-cols-3">
+      <PageHero lang={lang} eyebrow={ui.sections.servicesEyebrow[lang]} title={ui.pages.servicesTitle[lang]} lead={ui.pages.servicesLead[lang]} />
+      <section className="mx-auto grid max-w-7xl gap-5 px-5 py-20 sm:grid-cols-2 lg:grid-cols-4">
         {visibleServices().map((s, i) => (
-          <div key={s.slug} className="reveal flex" style={{ "--d": `${(i % 3) * 90}ms` } as React.CSSProperties}>
+          <div key={s.slug} className="reveal flex" style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}>
             <ServiceCard s={s} lang={lang} />
           </div>
         ))}

@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette: deep navy ink, clinical teal, warm coral accent, soft sand paper */
-  --color-ink: #0e1b2c;
-  --color-ink-soft: #44546a;
-  --color-teal-950: #062a29;
-  --color-teal-900: #0a3f3d;
-  --color-teal-800: #0b5552;
-  --color-teal-700: #0e6e6a;
-  --color-teal-600: #12827d;
-  --color-teal-100: #d7ece8;
-  --color-teal-50: #eaf5f2;
-  --color-coral-600: #e0583a;
-  --color-coral-500: #ee6c4d;
-  --color-coral-100: #fde4dc;
-  --color-sand: #f7f4ee;
-  --color-sand-dark: #ece6da;
+  /* Palette: royal blue (trust), saffron accent (warmth), soft blue-white paper */
+  --color-ink: #0d1830;
+  --color-ink-soft: #46536b;
+  --color-brand-950: #0a1a3f;
+  --color-brand-900: #0f2557;
+  --color-brand-800: #143273;
+  --color-brand-700: #1b438f;
+  --color-brand-600: #2457b0;
+  --color-brand-100: #dbe5f6;
+  --color-brand-50: #edf2fb;
+  --color-accent-600: #c75c0e;
+  --color-accent-500: #e8701a;
+  --color-accent-100: #fde9d3;
+  --color-sand: #f3f6fb;
+  --color-sand-dark: #e6ecf5;
   --color-alert: #d92d3a;
 
   --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
@@ -33,7 +33,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), var(--font-deva-display), Georgia, serif;
+  --font-display: var(--font-sora), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
 }
 
 html { scroll-behavior: smooth; }
@@ -43,8 +43,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.font-display { letter-spacing: -0.02em; }
-html[lang="hi"] .font-display { letter-spacing: 0; line-height: 1.3; }
+.font-display { letter-spacing: -0.025em; }
+html[lang="hi"] .font-display { letter-spacing: 0; line-height: 1.3; font-weight: 600; }
 html[lang="hi"] body { line-height: 1.7; }
 
 .dots {
@@ -65,8 +65,12 @@ body { overflow-x: clip; }
   .reveal {
     opacity: 0;
     transform: translateY(28px);
-    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: var(--d, 0ms);
+    /* Fade-up waits for --d; hover effects (lift, shadow, colours) stay instant to respond */
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+      translate 0.35s ease, scale 0.35s ease, box-shadow 0.35s ease,
+      background-color 0.25s ease, color 0.25s ease;
   }
   .reveal.in { opacity: 1; transform: none; }
 }
@@ -86,13 +90,13 @@ body { overflow-x: clip; }
 .marquee::before, .marquee::after {
   content: ""; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 1; pointer-events: none;
 }
-.marquee::before { left: 0; background: linear-gradient(90deg, var(--color-teal-900), transparent); }
-.marquee::after { right: 0; background: linear-gradient(-90deg, var(--color-teal-900), transparent); }
+.marquee::before { left: 0; background: linear-gradient(90deg, var(--color-brand-900), transparent); }
+.marquee::after { right: 0; background: linear-gradient(-90deg, var(--color-brand-900), transparent); }
 
 .spotlight { position: relative; isolation: isolate; }
 .spotlight::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0;
-  background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), rgba(18, 130, 125, 0.12), transparent 60%);
+  background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), rgba(36,87,176, 0.12), transparent 60%);
   transition: opacity 0.3s;
 }
 .spotlight:hover::before { opacity: 1; }
@@ -102,7 +106,7 @@ body { overflow-x: clip; }
 @keyframes float { 50% { transform: translateY(-10px); } }
 
 .text-gradient {
-  background: linear-gradient(100deg, var(--color-teal-600) 0%, #1aa39c 35%, var(--color-coral-500) 70%, #e9a23b 100%);
+  background: linear-gradient(100deg, var(--color-brand-600) 0%, #3f7be0 35%, var(--color-accent-500) 72%, #f2a33a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
@@ -194,3 +198,168 @@ body { overflow-x: clip; }
   animation: seal-turn 120s linear infinite;
 }
 @keyframes seal-turn { to { transform: rotate(360deg); } }
+
+/* Fine grid used behind framed panels; fades out towards the edges */
+.grid-lines {
+  background-image:
+    linear-gradient(rgba(15, 37, 87, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 37, 87, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 30% 20%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 30% 20%, #000 10%, transparent 70%);
+}
+.grid-lines-light {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+}
+
+/* Horizontally scrolling rows (concern chips on phones) without a visible scrollbar */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Reactive motion (pointer + scroll); see motion.tsx ---------- */
+/* Layers inside a .pointer-zone drift with the pointer; --depth sets how far (px at the zone's edge) */
+.depth {
+  translate: calc(var(--mx, 0) * var(--depth, 12) * 1px) calc(var(--my, 0) * var(--depth, 12) * 1px);
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Warm light that follows the pointer across a .pointer-zone */
+.pointer-glow {
+  opacity: 0;
+  transition: opacity 0.6s;
+  background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgba(232, 112, 26, 0.2), transparent 62%);
+}
+.pointer-zone.pointer-on .pointer-glow { opacity: 1; }
+
+/* Buttons that lean towards the pointer */
+.magnetic {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition-property: translate, color, background-color, box-shadow, filter, scale;
+  transition-duration: 0.35s;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A band of light sweeping across a button every few seconds */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  translate: -130% 0;
+  animation: shine 5s ease-in-out infinite;
+}
+.shine-delay::after { animation-delay: 2.5s; }
+@keyframes shine { 0%, 62% { translate: -130% 0; } 100% { translate: 130% 0; } }
+
+/* Slow zoom on a photo */
+.kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+@keyframes kenburns { to { transform: scale(1.1) translate(-2%, -1.5%); } }
+
+/* Phone icon that rings now and then */
+.ring-shake { animation: ring-shake 3.2s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes ring-shake {
+  0%, 68%, 100% { rotate: 0deg; }
+  72% { rotate: -16deg; } 76% { rotate: 14deg; } 80% { rotate: -12deg; } 84% { rotate: 9deg; } 88% { rotate: -5deg; } 92% { rotate: 2deg; }
+}
+
+/* Heartbeat line in the hero: a bright pulse runs along a faint trace */
+.heartbeat-pulse {
+  stroke-dasharray: 0.16 1;
+  animation: heartbeat 4.2s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(232, 112, 26, 0.9));
+}
+@keyframes heartbeat { from { stroke-dashoffset: 1.16; } to { stroke-dashoffset: 0; } }
+
+/* Slow spin, for decorative rings */
+.spin-slow { animation: spin-slow 40s linear infinite; }
+@keyframes spin-slow { to { rotate: 360deg; } }
+
+/* Hero parts arrive one after another; on the first visit they wait for the intro screen to lift */
+.stagger { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+html:not(.no-intro) .stagger { animation-delay: calc(var(--d, 0ms) + 850ms); }
+
+/* Dashed connector lines draw themselves when scrolled into view */
+@media (scripting: enabled) {
+  .reveal.draw-x { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.2s; }
+  .reveal.draw-y { opacity: 1; transform: scaleY(0); transform-origin: top; transition: transform 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.2s; }
+  .reveal.draw-x.in, .reveal.draw-y.in { transform: none; }
+}
+
+/* Warm spotlight for cards on dark panels */
+.spotlight.glow-warm::before {
+  background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(232, 112, 26, 0.22), transparent 60%);
+}
+
+/* FAQ answers slide in when opened */
+details[open] > :not(summary) { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+.kenburns { will-change: transform; }
+
+/* Saffron text with a light glint passing over it now and then */
+.shimmer-text {
+  color: var(--color-accent-500);
+  background: linear-gradient(100deg, var(--color-accent-500) 40%, #ffe0c2 50%, var(--color-accent-500) 60%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 5s ease-in-out infinite;
+}
+@keyframes shimmer { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+.spotlight.glow-white::before {
+  background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.28), transparent 60%);
+}
+
+/* ---------- Premium details ---------- */
+::selection { background: var(--color-accent-500); color: #fff; }
+html { scrollbar-color: #b9c6de transparent; }
+:focus-visible { outline: 2px solid var(--color-accent-500); outline-offset: 3px; }
+
+/* Headings rise word by word out of a mask (inside .reveal: when scrolled into view; .split-now: on load) */
+.split .word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.22em 0.05em; margin: -0.22em -0.05em; }
+.split .word > span { display: inline-block; }
+@media (scripting: enabled) {
+  .reveal .split .word > span, .reveal.split .word > span {
+    transform: translateY(110%);
+    transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--w, 0) * 60ms + 120ms);
+  }
+  .reveal.in .split .word > span, .reveal.in.split .word > span { transform: none; }
+}
+.split-now .word > span { animation: word-up 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--w, 0) * 60ms + 120ms); }
+html:not(.no-intro) .split-now .word > span { animation-delay: calc(var(--w, 0) * 60ms + 900ms); }
+@keyframes word-up { from { transform: translateY(110%); } }
+
+/* Film grain over dark panels: a faint tactile texture */
+.grain::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.09; mix-blend-mode: overlay;
+}
+
+/* A short band of saffron light travelling round a card's edge */
+@property --beam-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.beam { position: relative; }
+.beam::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--beam-angle), transparent 0 64%, rgba(232, 112, 26, 0.9) 80%, #ffd9b5 87%, transparent 93%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam-spin 6s linear infinite;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+
+/* Big sliding band of department names */
+.band { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.band-track { animation: band 60s linear infinite; }
+.band:hover .band-track { animation-play-state: paused; }
+@keyframes band { to { transform: translateX(-50%); } }
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px var(--color-brand-700); }
+
+/* Photo opens like a curtain when scrolled into view */
+@media (scripting: enabled) {
+  .reveal .wipe { clip-path: inset(100% 0 0 0); transition: clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.2s; }
+  .reveal .wipe img { scale: 1.25; transition: scale 2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s; }
+  .reveal.in .wipe { clip-path: inset(0 0 0 0); }
+  .reveal.in .wipe img { scale: 1; }
+}
+

@@ -1,22 +1,28 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { Locale, L } from "@/content/site";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import type { GalleryPhoto, Locale } from "@/content/site";
 
-/** Photo grid that opens a full-screen viewer (arrow keys, Esc to close). */
-export function Gallery({ items, lang }: { items: { src: string; alt: L }[]; lang: Locale }) {
+/**
+ * Masonry photo wall (each photo keeps its own shape) that opens a full-screen viewer:
+ * arrow keys or swipe to move, Esc or a tap outside to close, thumbnails to jump.
+ */
+export function Gallery({ items, lang }: { items: GalleryPhoto[]; lang: Locale }) {
   const [i, setI] = useState<number | null>(null);
   const n = items.length;
+  const go = useCallback((step: number) => setI((v) => (v === null ? v : (v + step + n) % n)), [n]);
+  const touch = useRef<number | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (i === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setI(null);
-      if (e.key === "ArrowRight") setI((v) => (v! + 1) % n);
-      if (e.key === "ArrowLeft") setI((v) => (v! - 1 + n) % n);
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -24,31 +30,114 @@ export function Gallery({ items, lang }: { items: { src: string; alt: L }[]; lan
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [i, n]);
+  }, [i, go]);
+
+  // Keep the current thumbnail in view
+  useEffect(() => {
+    if (i === null) return;
+    strip.current?.children[i]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [i]);
+
+  const label = (k: number) => String(k + 1).padStart(2, "0");
 
   return (
     <>
-      <div className="mt-12 grid gap-4 sm:grid-cols-3">
+      <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
         {items.map((g, k) => (
-          <button key={g.src} onClick={() => setI(k)} className="reveal group relative aspect-[3/4] overflow-hidden rounded-3xl text-left">
-            <Image src={g.src} alt={g.alt[lang]} fill sizes="(min-width:640px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-teal-950/80 p-5 pt-16 text-sm font-medium text-white">{g.alt[lang]}</span>
+          <button
+            key={g.src}
+            onClick={() => setI(k)}
+            style={{ "--d": `${(k % 3) * 90}ms` } as React.CSSProperties}
+            className="reveal group relative block w-full break-inside-avoid overflow-hidden rounded-[1.75rem] bg-brand-950 text-left ring-1 ring-ink/[0.06]"
+          >
+            <Image
+              src={g.src}
+              alt={g.alt[lang]}
+              width={g.w}
+              height={g.h}
+              sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+              className="h-auto w-full transition duration-700 group-hover:scale-[1.04] group-hover:opacity-90"
+            />
+            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 font-display text-xs font-semibold text-brand-950 shadow-sm backdrop-blur">
+              {label(k)}
+            </span>
+            <span className="absolute right-4 top-4 flex size-10 scale-75 items-center justify-center rounded-full bg-white/90 text-brand-950 opacity-0 shadow-sm transition duration-300 group-hover:scale-100 group-hover:opacity-100">
+              <Expand className="size-4" />
+            </span>
+            <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-brand-950/90 via-brand-950/40 p-5 pt-16 text-[15px] font-semibold text-white transition duration-500 group-hover:translate-y-0">
+              {g.alt[lang]}
+            </span>
           </button>
         ))}
       </div>
 
-      {i !== null && createPortal(
-        <div role="dialog" aria-modal className="fixed inset-0 z-[90] flex items-center justify-center bg-teal-950/95 p-4 backdrop-blur" onClick={() => setI(null)}>
-          <div className="lightbox-in relative h-[85vh] w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <Image src={items[i].src} alt={items[i].alt[lang]} fill sizes="90vw" className="object-contain" />
-          </div>
-          <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-sm text-white/80">{items[i].alt[lang]} · {i + 1}/{n}</p>
-          <button aria-label="Close" onClick={() => setI(null)} className="absolute right-5 top-5 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"><X /></button>
-          <button aria-label="Previous" onClick={(e) => { e.stopPropagation(); setI((i - 1 + n) % n); }} className="absolute left-4 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"><ChevronLeft /></button>
-          <button aria-label="Next" onClick={(e) => { e.stopPropagation(); setI((i + 1) % n); }} className="absolute right-4 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"><ChevronRight /></button>
-        </div>,
-        document.body,
-      )}
+      {i !== null &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal
+            aria-label={items[i].alt[lang]}
+            className="fixed inset-0 z-[95] flex flex-col bg-brand-950/95 backdrop-blur-md"
+            onClick={() => setI(null)}
+            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touch.current === null) return;
+              const dx = e.changedTouches[0].clientX - touch.current;
+              if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+              touch.current = null;
+            }}
+          >
+            {/* Top bar: counter, caption, close */}
+            <div className="flex items-center justify-between gap-4 px-5 pt-5 text-white" onClick={(e) => e.stopPropagation()}>
+              <p className="min-w-0 text-sm">
+                <span className="font-display font-semibold text-accent-500">{label(i)}</span>
+                <span className="text-white/50"> / {label(n - 1)}</span>
+                <span className="ml-3 hidden text-white/85 sm:inline">{items[i].alt[lang]}</span>
+              </p>
+              <button aria-label={lang === "hi" ? "बंद करें" : "Close"} onClick={() => setI(null)} className="rounded-full bg-white/10 p-3 transition hover:bg-white/20">
+                <X className="size-5" />
+              </button>
+            </div>
+
+            {/* Photo */}
+            <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 py-4 sm:px-20">
+              <div key={items[i].src} className="lightbox-in relative h-full w-full" onClick={(e) => e.stopPropagation()}>
+                <Image src={items[i].src} alt={items[i].alt[lang]} fill sizes="100vw" className="object-contain" priority />
+              </div>
+              <button
+                aria-label={lang === "hi" ? "पिछली" : "Previous"}
+                onClick={(e) => { e.stopPropagation(); go(-1); }}
+                className="absolute left-3 hidden rounded-full bg-white/10 p-3.5 text-white transition hover:bg-white/20 sm:block"
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                aria-label={lang === "hi" ? "अगली" : "Next"}
+                onClick={(e) => { e.stopPropagation(); go(1); }}
+                className="absolute right-3 hidden rounded-full bg-white/10 p-3.5 text-white transition hover:bg-white/20 sm:block"
+              >
+                <ChevronRight />
+              </button>
+            </div>
+
+            <p className="px-5 text-center text-sm text-white/85 sm:hidden" onClick={(e) => e.stopPropagation()}>{items[i].alt[lang]}</p>
+
+            {/* Thumbnails */}
+            <div ref={strip} className="no-scrollbar mx-auto flex max-w-full gap-2 overflow-x-auto px-5 pb-5 pt-4" onClick={(e) => e.stopPropagation()}>
+              {items.map((g, k) => (
+                <button
+                  key={g.src}
+                  onClick={() => setI(k)}
+                  aria-label={g.alt[lang]}
+                  className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-xl transition ${k === i ? "ring-2 ring-accent-500" : "opacity-50 hover:opacity-90"}`}
+                >
+                  <Image src={g.src} alt="" fill sizes="80px" className="object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

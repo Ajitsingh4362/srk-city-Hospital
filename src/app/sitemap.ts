@@ -3,7 +3,7 @@ import { locales, visibleServices } from "@/content/site";
 import { siteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["", "/about", "/services", "/doctors", "/facilities", "/contact", "/first-aid", ...visibleServices().map((s) => `/services/${s.slug}`)];
+  const paths = ["", "/about", "/services", "/doctors", "/facilities", "/gallery", "/contact", "/first-aid", ...visibleServices().map((s) => `/services/${s.slug}`)];
   return paths.flatMap((p) =>
     locales.map((lang) => ({
       url: `${siteUrl}/${lang}${p}`,

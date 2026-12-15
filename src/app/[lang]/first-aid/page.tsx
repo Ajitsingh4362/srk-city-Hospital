@@ -25,13 +25,13 @@ export default async function FirstAidPage({ params }: PageProps<"/[lang]/first-
 
   return (
     <>
-      <PageHero eyebrow={hi ? "प्राथमिक उपचार" : "First aid"} title={title[lang]} lead={lead[lang]} />
+      <PageHero lang={lang} eyebrow={hi ? "प्राथमिक उपचार" : "First aid"} title={title[lang]} lead={lead[lang]} />
 
       {/* Jump links */}
       <nav className="sticky top-[76px] z-30 border-b border-ink/5 bg-sand/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 py-3">
           {firstAid.map((f) => (
-            <a key={f.slug} href={`#${f.slug}`} className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-teal-900 ring-1 ring-ink/10 hover:ring-teal-700">
+            <a key={f.slug} href={`#${f.slug}`} className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-brand-900 ring-1 ring-ink/10 hover:ring-brand-700">
               {f.title[lang]}
             </a>
           ))}
@@ -42,30 +42,30 @@ export default async function FirstAidPage({ params }: PageProps<"/[lang]/first-
         {firstAid.map((f, i) => (
           <article key={f.slug} id={f.slug} className="reveal scroll-mt-40 overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.07]">
             <header className="flex items-start gap-5 border-b border-ink/5 p-7 sm:p-9">
-              <span className="font-display text-5xl font-light text-coral-500/80">0{i + 1}</span>
+              <span className="font-display text-5xl font-light text-accent-500/80">0{i + 1}</span>
               <div>
-                <h2 className="font-display text-3xl text-teal-950">{f.title[lang]}</h2>
+                <h2 className="font-display text-3xl text-brand-950">{f.title[lang]}</h2>
                 <p className="mt-2 text-ink-soft">{f.signs[lang]}</p>
               </div>
             </header>
             <div className="grid gap-px bg-ink/5 md:grid-cols-[1.4fr_1fr]">
               <div className="bg-white p-7 sm:p-9">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">{hi ? "क्या करें" : "Do"}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700">{hi ? "क्या करें" : "Do"}</p>
                 <ol className="mt-4 space-y-3">
                   {f.do.map((d) => (
                     <li key={d.en} className="flex gap-3">
-                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700"><Check className="size-3.5" strokeWidth={3} /></span>
+                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700"><Check className="size-3.5" strokeWidth={3} /></span>
                       {d[lang]}
                     </li>
                   ))}
                 </ol>
               </div>
-              <div className="bg-coral-100/40 p-7 sm:p-9">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral-600">{hi ? "क्या न करें" : "Don't"}</p>
+              <div className="bg-accent-100/40 p-7 sm:p-9">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-600">{hi ? "क्या न करें" : "Don't"}</p>
                 <ul className="mt-4 space-y-3">
                   {f.dont.map((d) => (
                     <li key={d.en} className="flex gap-3">
-                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-coral-100 text-coral-600"><X className="size-3.5" strokeWidth={3} /></span>
+                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-600"><X className="size-3.5" strokeWidth={3} /></span>
                       {d[lang]}
                     </li>
                   ))}
