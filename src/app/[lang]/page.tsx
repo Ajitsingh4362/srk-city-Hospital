@@ -42,7 +42,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* HERO */}
       <section className="anim-zone relative overflow-hidden bg-[linear-gradient(135deg,#fff2e8_0%,#fdf6ee_38%,#e6f6f0_72%,#e2f1fb_100%)]">
         <Aurora specks={6} tone="sunrise" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-8 sm:gap-14 sm:pb-20 sm:pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div className="animate-rise">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-teal-800 shadow-sm ring-1 ring-teal-600/15">
@@ -80,7 +80,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <Phone className="size-4 text-alert" /> {ui.emergency[lang]}: {hospital.emergencyPhone}
               </a>
             </div>
-            <ul className="mt-8 flex flex-wrap sm:mt-10 gap-x-6 gap-y-2 text-sm text-ink-soft">
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
               {[hospital.hours.emergency[lang], lang === "hi" ? "आईसीयू व वेंटिलेटर" : "ICU & ventilator", lang === "hi" ? "पैथोलॉजी लैब" : "In-house pathology"].map((x, i) => (
                 <li key={x} className="flex items-center gap-2 text-ink">
                   <span className={`flex size-5 items-center justify-center rounded-full text-white ${["bg-teal-600", "bg-coral-500", "bg-[#e9a23b]"][i]}`}>
@@ -90,8 +90,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 sm:mt-8"><LiveStatus lang={lang} /></div>
-            <EcgLine className="mt-6 hidden h-12 w-full max-w-md text-coral-500 sm:block" />
+            <div className="mt-8"><LiveStatus lang={lang} /></div>
+            <EcgLine className="mt-6 h-12 w-full max-w-md text-coral-500" />
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
@@ -106,7 +106,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <Icon className="size-6" strokeWidth={1.8} />
               </span>
             ))}
-            <div className="relative aspect-[5/4] overflow-hidden rounded-t-[7rem] rounded-b-[2rem] sm:aspect-[4/5] sm:rounded-t-[12rem] sm:rounded-b-[2.5rem] shadow-[0_40px_80px_-30px_rgba(6,42,41,0.5)]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[2.5rem] shadow-[0_40px_80px_-30px_rgba(6,42,41,0.5)]">
               <Image
                 src="/images/building-front.webp"
                 alt={hospital.name[lang]}
@@ -157,7 +157,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <div className="anim-zone mt-16"><ServiceMarquee lang={lang} /></div>
 
       {/* CONCERN FINDER */}
-      <section className="mx-auto max-w-7xl px-5 pt-16 sm:pt-24">
+      <section className="mx-auto max-w-7xl px-5 pt-24">
         <div className="reveal rounded-[2rem] bg-white p-8 ring-1 ring-ink/[0.07] sm:p-12">
           <p className="font-display text-3xl text-teal-950 sm:text-4xl">
             {lang === "hi" ? "आपको क्या परेशानी है?" : "What brings you in today?"}
@@ -181,16 +181,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* SERVICES */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
+      <section className="mx-auto max-w-7xl px-5 py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHead eyebrow={s.servicesEyebrow[lang]} title={s.servicesTitle[lang]} />
           <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 font-semibold text-teal-700 hover:text-teal-900">
             {ui.viewAll[lang]} <ArrowRight className="size-4" />
           </Link>
         </div>
-        <div className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-14 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((x, i) => (
-            <div key={x.slug} className="reveal flex w-[78%] shrink-0 snap-start sm:w-auto" style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}>
+            <div key={x.slug} className="reveal flex" style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}>
               <ServiceCard s={x} lang={lang} />
             </div>
           ))}
@@ -201,7 +201,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <Wave fill="#062a29" className="mt-8" />
       <section className="anim-zone relative -mt-px overflow-hidden bg-teal-950 text-white">
         <div className="dots absolute inset-0" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 sm:py-24 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-2">
           <div className="relative lg:order-2">
             <div className="relative mx-auto flex aspect-square max-w-md items-center justify-center rounded-full border border-white/10">
               <div className="absolute inset-8 rounded-full border border-white/10" />
@@ -254,38 +254,36 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <Wave fill="#062a29" flip className="-mt-px" />
 
       {/* PATIENT JOURNEY */}
-      <section className="mx-auto max-w-7xl px-5 pt-16 sm:pt-24">
+      <section className="mx-auto max-w-7xl px-5 pt-24">
         <SectionHead
           eyebrow={lang === "hi" ? "कैसे काम करते हैं" : "How it works"}
           title={lang === "hi" ? "पहली कॉल से पूरी रिकवरी तक" : "From first call to full recovery"}
         />
-        <ol className="relative mt-10 grid gap-5 sm:mt-14 sm:grid-cols-2 sm:gap-10 md:gap-6 lg:grid-cols-4">
+        <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {journey.map((j, i) => (
-            <li key={j.title.en} className="reveal group relative grid grid-cols-[7.5rem_1fr] items-center gap-4 sm:block" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+            <li key={j.title.en} className="reveal group relative" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
               {/* Step illustration (designed in Figma) */}
-              <div className={`relative aspect-square overflow-hidden rounded-3xl sm:aspect-[5/4] sm:rounded-[2rem] ${i % 2 ? "bg-[radial-gradient(circle_at_50%_40%,#fff4ec_0%,#fde4dc_100%)]" : "bg-[radial-gradient(circle_at_50%_40%,#f3fbf8_0%,#dcefe8_100%)]"}`}>
+              <div className={`relative aspect-[16/10] overflow-hidden rounded-[2rem] sm:aspect-[5/4] ${i % 2 ? "bg-[radial-gradient(circle_at_50%_40%,#fff4ec_0%,#fde4dc_100%)]" : "bg-[radial-gradient(circle_at_50%_40%,#f3fbf8_0%,#dcefe8_100%)]"}`}>
                 <Image
                   src={JOURNEY_ART[i]}
                   alt=""
                   fill
-                  sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 120px"
-                  className="object-contain object-bottom px-2 pt-2 transition sm:px-6 sm:pt-5 duration-500 group-hover:scale-[1.04]"
+                  sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
+                  className="object-contain object-bottom px-6 pt-5 transition duration-500 group-hover:scale-[1.04]"
                 />
               </div>
-              <span className="absolute left-2 top-2 flex size-8 items-center justify-center rounded-full bg-teal-800 font-display text-sm text-white ring-4 ring-sand sm:relative sm:left-auto sm:top-auto sm:-mt-7 sm:ml-6 sm:size-14 sm:text-xl sm:ring-8">
+              <span className="relative -mt-7 ml-6 flex size-14 items-center justify-center rounded-full bg-teal-800 font-display text-xl text-white ring-8 ring-sand">
                 {i + 1}
               </span>
-              <div>
-                <h3 className="text-lg font-semibold text-teal-950 sm:mt-6">{j.title[lang]}</h3>
-                <p className="mt-1 text-[15px] leading-relaxed text-ink-soft sm:mt-2">{j.text[lang]}</p>
-              </div>
+              <h3 className="mt-6 text-lg font-semibold text-teal-950">{j.title[lang]}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{j.text[lang]}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {/* WHY US */}
-      <section className="anim-zone relative isolate mx-auto max-w-7xl px-5 py-16 sm:py-24">
+      <section className="anim-zone relative isolate mx-auto max-w-7xl px-5 py-24">
         {/* Hospital seal as a faint, slowly turning watermark */}
         {/* Clipped to the section on phones and tablets so the page never scrolls sideways */}
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden lg:overflow-visible" aria-hidden>
@@ -294,11 +292,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </div>
         <SectionHead eyebrow={s.whyEyebrow[lang]} title={s.whyTitle[lang]} />
-        <div className="mt-10 sm:mt-14 grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
           {whyUs.map((w, i) => (
-            <div key={w.title.en} className="reveal bg-sand p-6 transition hover:bg-white sm:p-8" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-              <span className="font-display text-3xl font-light text-coral-500/80 sm:text-5xl">0{i + 1}</span>
-              <h3 className="mt-3 sm:mt-6 text-lg font-semibold text-teal-950">{w.title[lang]}</h3>
+            <div key={w.title.en} className="reveal bg-sand p-8 transition hover:bg-white" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+              <span className="font-display text-5xl font-light text-coral-500/80">0{i + 1}</span>
+              <h3 className="mt-6 text-lg font-semibold text-teal-950">{w.title[lang]}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{w.text[lang]}</p>
             </div>
           ))}
@@ -306,7 +304,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* HEALTH TOOLS */}
-      <section className="mx-auto max-w-7xl px-5 pb-16 sm:pb-24">
+      <section className="mx-auto max-w-7xl px-5 pb-24">
         <HealthTools lang={lang} />
       </section>
 
@@ -347,7 +345,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* DOCTORS */}
-      <section className="bg-sand-dark/60 py-16 sm:py-24">
+      <section className="bg-sand-dark/60 py-24">
         <div className="mx-auto max-w-7xl px-5">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHead eyebrow={s.doctorsEyebrow[lang]} title={s.doctorsTitle[lang]} />
@@ -355,9 +353,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               {ui.viewAll[lang]} <ArrowRight className="size-4" />
             </Link>
           </div>
-          <div className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-14 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visibleDoctors().map((d, i) => (
-              <div key={d.slug} className="reveal w-[78%] shrink-0 snap-start sm:w-auto" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+              <div key={d.slug} className="reveal" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
                 <DoctorCard d={d} lang={lang} />
               </div>
             ))}
@@ -366,7 +364,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* A MOMENT OF CALM */}
-      <section className="anim-zone relative overflow-hidden bg-gradient-to-b from-sand via-[#eaf5f2] to-sand py-20 sm:py-28">
+      <section className="anim-zone relative overflow-hidden bg-gradient-to-b from-sand via-[#eaf5f2] to-sand py-28">
         <Aurora className="opacity-70" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-2">
           <div className="reveal text-center lg:text-left">
@@ -390,12 +388,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* SEASONAL CARE */}
-      <section className="mx-auto max-w-7xl px-5 pt-16 sm:pt-24">
+      <section className="mx-auto max-w-7xl px-5 pt-24">
         <SeasonalCare lang={lang} />
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:py-24 lg:grid-cols-[1fr_1.4fr]">
+      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[1fr_1.4fr]">
         <div>
           <SectionHead eyebrow={s.faqEyebrow[lang]} title={s.faqTitle[lang]} />
           <div className="mt-8 flex items-start gap-3 rounded-2xl bg-teal-50 p-5 text-sm text-teal-900">
@@ -417,7 +415,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* CTA + MAP */}
-      <section className="mx-auto max-w-7xl px-5 pb-16 sm:pb-24">
+      <section className="mx-auto max-w-7xl px-5 pb-24">
         <div className="reveal grid overflow-hidden rounded-[2rem] bg-teal-950 text-white lg:grid-cols-2">
           <div className="p-10 sm:p-14">
             <h2 className="font-display text-4xl font-medium leading-tight sm:text-5xl">{s.ctaTitle[lang]}</h2>
