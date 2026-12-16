@@ -22,7 +22,7 @@ export default async function Doctors({ params }: PageProps<"/[lang]/doctors">) 
       <section className="mx-auto grid max-w-7xl gap-6 px-5 py-20 lg:grid-cols-2">
         {visibleDoctors().map((d) => (
           <article key={d.slug} id={d.slug} className="reveal scroll-mt-28 overflow-hidden rounded-[2rem] bg-white p-3 ring-1 ring-ink/[0.07]">
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[1.5rem] sm:aspect-[16/11]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] sm:aspect-[16/11]">
               {d.photo ? (
                 <Image src={d.photo} alt={d.name[lang]} fill sizes="(min-width:1024px) 600px, 100vw" className="object-cover object-[50%_25%]" />
               ) : (

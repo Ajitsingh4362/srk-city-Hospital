@@ -137,15 +137,15 @@ export function DegreeBadges({ degrees, light }: { degrees: string; light?: bool
 
 export function DoctorCard({ d, lang }: { d: Doctor; lang: Locale }) {
   return (
-    <article className="group flex h-full gap-5 rounded-[1.75rem] bg-white p-4 ring-1 ring-ink/[0.07]">
-      <div className="relative aspect-[4/5] w-32 shrink-0 overflow-hidden rounded-2xl sm:w-40">
+    <article className="group flex h-full flex-col gap-3 rounded-[1.75rem] bg-white p-3 sm:flex-row sm:gap-5 sm:p-4 ring-1 ring-ink/[0.07]">
+      <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-2xl sm:w-40">
         {d.photo ? (
-          <Image src={d.photo} alt={d.name[lang]} fill sizes="160px" className="object-cover object-top transition duration-700 group-hover:scale-[1.05]" />
+          <Image src={d.photo} alt={d.name[lang]} fill sizes="(min-width: 640px) 160px, 90vw" className="object-cover object-top transition duration-700 group-hover:scale-[1.05]" />
         ) : (
           <DoctorAvatar d={d} />
         )}
       </div>
-      <div className="flex flex-col justify-center py-2 pr-2">
+      <div className="flex flex-col justify-center px-2 py-2 sm:pl-0">
         <p className="text-xs font-semibold text-accent-600">{d.role[lang]}</p>
         <h3 className="mt-1 font-display text-2xl font-semibold text-brand-950">{d.name[lang]}</h3>
         <p className="mt-1 text-sm text-ink-soft">{d.speciality[lang]}</p>
