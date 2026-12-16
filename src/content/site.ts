@@ -449,6 +449,7 @@ export const doctors: Doctor[] = [
       en: "Dr. Rajguru provides complete dental care, from root canal treatment and implants to braces and smile design.",
       hi: "डॉ. राजगुरु दाँतों का संपूर्ण इलाज करती हैं — रूट कैनाल और इम्प्लांट से लेकर तार और मुस्कान सुधार तक।",
     },
+    photo: "/images/dr-preeti-rajguru.webp",
     initials: "PR",
   },
 ];
