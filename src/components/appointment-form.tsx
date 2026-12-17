@@ -2,47 +2,46 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
-import { waHref, visibleServices, type Locale } from "@/content/site";
+import { hospital, visibleServices, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
 
 export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaultService?: string }) {
   const f = ui.form;
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const dateRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (dateRef.current) dateRef.current.min = new Date().toISOString().slice(0, 10);
   }, []);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     const phone = data.phone.replace(/\D/g, "").slice(-10);
     if (!/^[6-9]\d{9}$/.test(phone)) {
       setError(f.invalidPhone[lang]);
       return;
     }
     setError("");
-    const service = visibleServices().find((s) => s.slug === data.service);
-    const lines = [
-      lang === "hi" ? "नमस्ते, मुझे अपॉइंटमेंट चाहिए।" : "Hello, I would like to book an appointment.",
-      `${f.name[lang]}: ${data.name}`,
-      `${f.phone[lang]}: ${phone}`,
-      service && `${f.service[lang]}: ${service.title[lang]}`,
-      data.date && `${f.date[lang]}: ${data.date}`,
-      data.message && `${lang === "hi" ? "संदेश" : "Message"}: ${data.message}`,
-    ].filter(Boolean);
-
-    // Also record the request on the server (emails the hospital when configured).
-    fetch("/api/appointment", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...data, phone, lang }),
-      keepalive: true,
-    }).catch(() => {});
-
-    window.open(waHref(lines.join("\n")), "_blank", "noopener");
-    setSent(true);
+    setBusy(true);
+    setSent(false);
+    try {
+      const res = await fetch("/api/appointment", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...data, phone, lang }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || out.saved === false) throw new Error("not saved");
+      setSent(true);
+      form.reset();
+    } catch {
+      setError(`${f.failed[lang]} ${hospital.phones[0]}`);
+    } finally {
+      setBusy(false);
+    }
   }
 
   const field =
@@ -83,8 +82,8 @@ export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaul
             <CheckCircle2 className="size-4" /> {f.sent[lang]}
           </p>
         )}
-        <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-6 py-3.5 font-semibold text-white transition hover:bg-brand-900 sm:w-auto">
-          <Send className="size-4" /> {f.submit[lang]}
+        <button disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-6 py-3.5 font-semibold text-white transition hover:bg-brand-900 disabled:opacity-60 sm:w-auto">
+          <Send className="size-4" /> {busy ? f.sending[lang] : f.submit[lang]}
         </button>
         <p className="mt-3 text-xs text-ink-soft">{f.note[lang]}</p>
       </div>

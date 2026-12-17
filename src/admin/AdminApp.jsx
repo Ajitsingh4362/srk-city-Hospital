@@ -139,7 +139,7 @@ function AdminHeader() {
     if (!f.patients?.phone) return
     const todayStr = todayISO()
     const message = followUpManualMsg({ name: f.patients.name, followUpDate: f.follow_up_date, todayStr, doctor: doctorById(f.doctor_id) })
-    sendWhatsApp({ number: f.patients.phone, message, type: 'follow_up', name: f.patients.name })
+    sendWhatsApp({ number: f.patients.phone, message, type: 'follow_up', name: f.patients.name, open: true })
     // Remove from today's list, but it comes back tomorrow if the follow-up date hasn't passed yet
     setFollowUps(prev => prev.filter(x => x.id !== f.id))
     await supabase.from('patient_consultations').update({ last_reminder_sent_date: todayStr }).eq('id', f.id)
@@ -149,8 +149,6 @@ function AdminHeader() {
     // Remove from the list right away
     setPending(prev => prev.filter(a => a.id !== appt.id))
     try {
-      // Send first: without a WhatsApp service the chat opens in a new tab,
-      // which the browser only allows straight from the click.
       const message = appointmentConfirmationMsg({ ...appt, doctor: doctorById(appt.doctor_id) })
       const sent = sendWhatsApp({ number: appt.phone, message, type: 'appointment_confirmation', name: appt.name, appointment_id: appt.id })
       const { error: updateErr } = await supabase.from('appointments').update({ status: 'confirmed' }).eq('id', appt.id)

@@ -57,8 +57,7 @@ export default function AdminAppointments() {
   }
 
   async function updateStatus(appt, status) {
-    // WhatsApp first: without a WhatsApp service it opens a new tab, which the
-    // browser only allows straight from the click.
+    // Sent automatically only when the clinic has a WhatsApp service.
     const sent = status === 'confirmed' ? confirmWhatsApp(appt) : null
     await supabase.from('appointments').update({ status }).eq('id', appt.id)
     setAppts(prev => prev.map(a => a.id === appt.id ? { ...a, status } : a))

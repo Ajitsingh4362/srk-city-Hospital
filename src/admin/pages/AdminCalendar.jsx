@@ -125,8 +125,7 @@ export default function AdminCalendar() {
   }
 
   async function updateStatus(id, status) {
-    // WhatsApp first (same message as the Appointments page): without a
-    // WhatsApp service it opens a new tab, allowed only straight from the click.
+    // Same message as the Appointments page; sent only with a WhatsApp service.
     let sent = null
     if (status === 'confirmed') {
       const appt = appts.find(a => a.id === id)

@@ -607,7 +607,7 @@ export default function AdminPatientProfile() {
     setTimeout(() => setMsg(''), 2000)
   }
 
-  // Through the clinic's WhatsApp service, or WhatsApp opens with the text typed
+  // Through the clinic's WhatsApp service; skipped when there is none
   async function sendWhatsApp(number, message, type, name) {
     const res = await sendWA({ number, message, type, name })
     if (!res.ok) console.error('WhatsApp message failed:', res.error)
@@ -985,8 +985,8 @@ export default function AdminPatientProfile() {
                       if (!window.confirm(`Send Patient Dashboard login (ID + password) to ${patient.name} on WhatsApp?`)) return
                       const pw = portalPassword(patient.phone)
                       const text = portalLoginMsg({ name: patient.name, patientCode: patient.patient_code, password: pw })
-                      const ok = await sendWhatsApp(cleanPhone(patient.phone), text, 'portal_login', patient.name)
-                      setMsg(ok ? 'Login details sent on WhatsApp ✓' : 'Could not send on WhatsApp — check the WhatsApp tab')
+                      const res = await sendWA({ number: cleanPhone(patient.phone), message: text, type: 'portal_login', name: patient.name, open: true })
+                      setMsg(!res.ok ? 'Could not send on WhatsApp — check the WhatsApp tab' : res.via === 'link' ? 'WhatsApp opened — press Send there' : 'Login details sent on WhatsApp ✓')
                     }}
                     style={{ cursor: 'pointer', fontSize: '10px', color: '#7fd99a', textDecoration: 'underline', fontWeight: 600 }}
                   >

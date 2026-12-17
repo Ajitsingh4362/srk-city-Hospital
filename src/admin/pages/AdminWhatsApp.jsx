@@ -16,8 +16,9 @@ export default function AdminWhatsApp() {
             <strong>Automatic WhatsApp is not set up for this clinic.</strong>
           </p>
           <p className="admin-settings-desc">
-            Messages (appointment confirmations, prescriptions, bills, reminders) still work: WhatsApp opens with the
-            message already typed and you tap Send. To send them automatically from the clinic&apos;s own number,
+            Automatic messages (appointment confirmations, prescriptions, bills) are not sent, and WhatsApp does not
+            open for them. Buttons you click to send by hand, such as a follow-up reminder, still open WhatsApp with
+            the message typed. To send messages automatically from the clinic&apos;s own number,
             deploy the WhatsApp notifier service and enter its address in <Link to="/admin/clinic" style={{ color: 'var(--gold-deep)', fontWeight: 600 }}>Clinic Settings</Link>.
           </p>
         </div>

@@ -2,8 +2,9 @@
 //
 // Each clinic can run its own WhatsApp notifier service (tenants.notifier_url,
 // set in Clinic Settings). When it is set, messages go out automatically from
-// the clinic's number. When it isn't (or the service fails), the admin's
-// WhatsApp opens with the message already typed: one tap on Send.
+// the clinic's number. When it isn't, automatic messages (appointment
+// confirmed, prescription, invoice...) are simply skipped: WhatsApp does not
+// open. Only an explicit "send on WhatsApp" click passes `open: true`.
 import { supabase } from './supabase'
 import { getTenant } from './tenantStore'
 
@@ -57,19 +58,23 @@ export async function notifierFetch(path, options = {}) {
 }
 
 /**
- * Send a WhatsApp message to a patient.
- * Without a notifier the WhatsApp tab opens synchronously (so the browser
- * doesn't block it as a popup) — call this directly from the click handler,
- * before any other await, when possible.
- * @returns {Promise<{ok: boolean, via: 'notifier'|'link', error?: string}>}
+ * Send a WhatsApp message to a patient through the clinic's notifier.
+ * Without a notifier nothing is sent and WhatsApp stays closed, unless the
+ * caller passes `open: true` (a button the admin clicked to send by hand);
+ * then the chat opens with the text typed. Call it straight from the click
+ * handler in that case, so the browser doesn't block the new tab.
+ * @returns {Promise<{ok: boolean, via: 'notifier'|'link'|'skipped', error?: string}>}
  */
-export async function sendWhatsApp({ number, message, type = 'manual', name, ...extra }) {
+export async function sendWhatsApp({ number, message, type = 'manual', name, open = false, ...extra }) {
   const phone = cleanPhone(number)
-  if (!phone || phone.length < 12) return { ok: false, via: 'link', error: `Invalid phone number: "${number}"` }
+  if (!phone || phone.length < 12) return { ok: false, via: 'skipped', error: `Invalid phone number: "${number}"` }
 
   if (!hasNotifier()) {
-    openWhatsApp(phone, message)
-    return { ok: true, via: 'link' }
+    if (open) {
+      openWhatsApp(phone, message)
+      return { ok: true, via: 'link' }
+    }
+    return { ok: true, via: 'skipped' }
   }
   try {
     const res = await notifierFetch('/notify', {
@@ -80,9 +85,8 @@ export async function sendWhatsApp({ number, message, type = 'manual', name, ...
     if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`)
     return { ok: true, via: 'notifier' }
   } catch (err) {
-    console.warn('Notifier failed, falling back to wa.me link:', err)
-    openWhatsApp(phone, message)
-    return { ok: true, via: 'link', error: err.message }
+    console.warn('WhatsApp notifier failed:', err)
+    return { ok: false, via: 'notifier', error: err.message }
   }
 }
 
