@@ -12,6 +12,7 @@ export const ui = {
     contact: { en: "Contact", hi: "संपर्क" },
   },
   book: { en: "Book Appointment", hi: "अपॉइंटमेंट बुक करें" },
+  patientLogin: { en: "Patient Login", hi: "पेशेंट लॉगिन" },
   callNow: { en: "Call Now", hi: "अभी कॉल करें" },
   emergency: { en: "Emergency", hi: "इमरजेंसी" },
   emergencyBar: { en: "24×7 Emergency & Ambulance", hi: "24×7 इमरजेंसी व एम्बुलेंस" },

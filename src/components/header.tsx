@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, UserRound, X } from "lucide-react";
 import { hospital, telHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
 
@@ -80,7 +80,7 @@ export function Header({ lang }: { lang: Locale }) {
               href={`/${lang}${href}`}
               aria-current={isActive(href) ? "page" : undefined}
               onMouseEnter={(e) => pillTo(e.currentTarget)}
-              className={`relative rounded-full px-4 py-2 text-[14px] transition-colors ${
+              className={`relative whitespace-nowrap rounded-full px-3 py-2 text-[14px] transition-colors ${
                 isActive(href) ? "font-semibold text-brand-900" : "text-ink-soft hover:text-brand-900"
               }`}
             >
@@ -97,6 +97,16 @@ export function Header({ lang }: { lang: Locale }) {
           >
             {lang === "hi" ? "EN" : "हिं"}
           </Link>
+          {/* Patient dashboard (own layout, outside the /hi and /en site) */}
+          <Link
+            href="/patient-login"
+            title={ui.patientLogin[lang]}
+            className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-semibold text-brand-800 ring-1 ring-ink/10 transition hover:bg-brand-50 hover:ring-brand-700 sm:inline-flex lg:px-4"
+          >
+            <UserRound className="size-4" />
+            <span className="hidden lg:inline">{ui.patientLogin[lang]}</span>
+            <span className="sr-only lg:hidden">{ui.patientLogin[lang]}</span>
+          </Link>
           <a
             href={telHref(hospital.emergencyPhone)}
             className="hidden items-center gap-2 rounded-full bg-alert/10 px-4 py-2.5 text-sm font-semibold text-alert transition hover:bg-alert hover:text-white md:inline-flex"
@@ -109,9 +119,10 @@ export function Header({ lang }: { lang: Locale }) {
           </a>
           <Link
             href={`/${lang}/contact#book`}
-            className="hidden rounded-full bg-brand-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-900 sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full bg-brand-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-900 sm:inline-flex"
           >
-            {ui.book[lang]}
+            {/* Short English label: the header is full at every desktop width */}
+            {lang === "en" ? "Book Now" : ui.book[lang]}
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -138,6 +149,18 @@ export function Header({ lang }: { lang: Locale }) {
               </Link>
             ))}
           </div>
+          <Link
+            href="/patient-login"
+            className="mt-2 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3.5 text-lg font-semibold text-brand-900"
+          >
+            <UserRound className="size-5" />
+            <span>
+              {ui.patientLogin[lang]}
+              <span className="block text-sm font-normal text-ink-soft">
+                {lang === "hi" ? "अपनी दवाइयाँ, बिल और रिपोर्ट देखें" : "See your medicines, bills and reports"}
+              </span>
+            </span>
+          </Link>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <a href={telHref(hospital.emergencyPhone)} className="flex items-center justify-center gap-2 rounded-2xl bg-alert py-3.5 font-semibold text-white">
               <Phone className="size-4" /> {ui.emergency[lang]}
