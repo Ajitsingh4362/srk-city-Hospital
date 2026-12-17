@@ -6,7 +6,7 @@
 
 export type Locale = "hi" | "en";
 export const locales: Locale[] = ["hi", "en"];
-export const defaultLocale: Locale = "hi";
+export const defaultLocale: Locale = "en";
 export type L = { en: string; hi: string };
 
 export const t = (v: L, lang: Locale) => v[lang];

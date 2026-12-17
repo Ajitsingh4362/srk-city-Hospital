@@ -2,14 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const locales = ["hi", "en"];
 
-/** Sends visitors without a language prefix to Hindi (or English if their browser prefers it). */
+/** Sends visitors without a language prefix to the English site. */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
 
-  const accept = request.headers.get("accept-language") ?? "";
-  const prefersEnglish = /^en/i.test(accept) && !/hi/i.test(accept);
-  request.nextUrl.pathname = `/${prefersEnglish ? "en" : "hi"}${pathname === "/" ? "" : pathname}`;
+  request.nextUrl.pathname = `/en${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(request.nextUrl);
 }
 

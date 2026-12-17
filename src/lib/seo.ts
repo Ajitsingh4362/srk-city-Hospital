@@ -16,7 +16,7 @@ export function pageMeta(lang: Locale, path: string, title: string, description:
     description,
     alternates: {
       canonical: `/${lang}${path}`,
-      languages: { "hi-IN": `/hi${path}`, "en-IN": `/en${path}`, "x-default": `/hi${path}` },
+      languages: { "hi-IN": `/hi${path}`, "en-IN": `/en${path}`, "x-default": `/en${path}` },
     },
     openGraph: {
       title: `${title} | ${hospital.shortName[lang]}`,

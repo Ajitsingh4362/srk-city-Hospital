@@ -556,8 +556,10 @@ function Admin() {
       <div className="admin-login">
         <div className="admin-login-box">
           <img src={clinic?.logo_url || '/images/logo.png'} alt="" style={{ height: '70px', width: 'auto', display: 'block', margin: '0 auto 12px', background: '#fff', borderRadius: '8px', padding: '6px' }} />
-          <p className="admin-login-logo">{clinic?.name || 'Clinic Admin'}</p>
-          <h2>Admin Login</h2>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', lineHeight: 1.25, fontWeight: 700, color: 'var(--gold-pale)', margin: '4px 0 10px' }}>
+            {clinic?.name || 'Clinic Admin'}
+          </h1>
+          <p className="admin-login-logo" style={{ marginBottom: '28px' }}>Admin Login</p>
           <form onSubmit={e => { e.preventDefault(); login() }}>
             <input type="email" placeholder="Admin email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" autoFocus />
             <input type="password" placeholder="Enter admin password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" className={error ? 'error' : ''} />
