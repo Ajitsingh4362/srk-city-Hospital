@@ -28,6 +28,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Separate Node service (CommonJS), deployed on its own
+    "whatsapp-notifier/**",
   ]),
 ]);
 

@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/whatsapp-notifier/node_modules
 /.pnp
 .pnp.*
 .yarn/*

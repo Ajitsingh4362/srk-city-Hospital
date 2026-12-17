@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { services } from "@/content/site";
 
 /**
@@ -6,7 +7,9 @@ import { services } from "@/content/site";
  *   notification) through the public_book_appointment function, when
  *   NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY / NEXT_PUBLIC_TENANT_SLUG are set.
  * - Emails the hospital via Resend when RESEND_API_KEY and APPOINTMENT_EMAIL are set.
- * The patient is sent to WhatsApp by the form either way.
+ * - Once saved, asks the clinic's WhatsApp notifier (tenants.notifier_url, set in
+ *   Clinic Settings) to send the patient the "we got your request" message. The
+ *   notifier builds that text itself from the saved booking.
  */
 export async function POST(request: Request) {
   let data: Record<string, string>;
@@ -71,5 +74,29 @@ export async function POST(request: Request) {
   }
 
   await Promise.all(tasks);
+
+  if (saved && url && anon && tenant) {
+    // After the response: the notifier on Render's free tier can take ~30s to wake up.
+    after(() => sendBookingConfirmation(url, anon, tenant, entry.phone));
+  }
   return Response.json({ ok: true, saved });
+}
+
+async function sendBookingConfirmation(url: string, anon: string, tenant: string, phone: string) {
+  try {
+    const res = await fetch(`${url}/rest/v1/tenants?slug=eq.${encodeURIComponent(tenant)}&select=notifier_url`, {
+      headers: { apikey: anon },
+    });
+    const [row] = (await res.json()) as { notifier_url?: string | null }[];
+    const notifier = row?.notifier_url?.replace(/\/$/, "");
+    if (!notifier) return;
+    await fetch(`${notifier}/notify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ number: `91${phone}`, type: "booking_confirmation" }),
+      signal: AbortSignal.timeout(55_000),
+    });
+  } catch {
+    // The booking is saved either way; the admin panel shows it.
+  }
 }
