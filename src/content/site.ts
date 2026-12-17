@@ -412,10 +412,10 @@ export const doctors: Doctor[] = [
     role: { en: "Director", hi: "निदेशक" },
     degrees: "BAMS (NAMCH, Muzaffarpur) · Reg. No. 3606",
     short: "BAMS (NAMCH)",
-    speciality: { en: "Hospital Director · Consultant Ayurvedic Physician", hi: "अस्पताल निदेशक · आयुर्वेदिक चिकित्सक" },
+    speciality: { en: "Hospital Director", hi: "अस्पताल निदेशक" },
     bio: {
-      en: "Dr. Shabnam Ara leads SRK City Hospital with one aim: that families of Sitamarhi get complete, honest and affordable treatment close to home. She also consults in Ayurveda for general health, women's health, lifestyle disorders and wellness.",
-      hi: "डॉ. शबनम आरा एक ही लक्ष्य के साथ एसआरके सिटी हॉस्पिटल का नेतृत्व करती हैं — सीतामढ़ी के परिवारों को घर के पास ही पूरा, ईमानदार और किफ़ायती इलाज मिले। वे सामान्य स्वास्थ्य, महिला स्वास्थ्य, जीवनशैली से जुड़ी बीमारियों और आयुर्वेदिक वेलनेस के लिए परामर्श भी देती हैं।",
+      en: "Dr. Shabnam Ara leads SRK City Hospital with one aim: that families of Sitamarhi get complete, honest and affordable treatment close to home.",
+      hi: "डॉ. शबनम आरा एक ही लक्ष्य के साथ एसआरके सिटी हॉस्पिटल का नेतृत्व करती हैं — सीतामढ़ी के परिवारों को घर के पास ही पूरा, ईमानदार और किफ़ायती इलाज मिले।",
     },
     photo: "/images/dr-shabnam-ara-clinic.webp",
     initials: "SA",
