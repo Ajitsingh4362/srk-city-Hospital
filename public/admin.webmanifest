@@ -1,0 +1,10 @@
+{
+  "name": "Clinic Admin",
+  "short_name": "Admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#0f2557",
+  "icons": [{ "src": "/images/logo.png", "sizes": "any", "type": "image/png" }]
+}
