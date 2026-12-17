@@ -9,6 +9,7 @@ import {
 import { ui } from "@/content/ui";
 import { ServiceIcon } from "@/components/icons";
 import { QuickBook } from "@/components/quick-book";
+import { AppointmentForm } from "@/components/appointment-form";
 import { RotatingWords } from "@/components/rotating-words";
 import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead, SplitWords } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
@@ -510,6 +511,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Link href={`/${lang}/first-aid`} className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-white/90 hover:text-white">
             {hi ? "पहुँचने तक क्या करें? प्राथमिक उपचार" : "What to do until you reach us? First aid"} <ArrowRight className="size-4" />
           </Link>
+        </div>
+      </section>
+
+      {/* BOOK APPOINTMENT */}
+      <section id="book" className="mx-auto max-w-4xl scroll-mt-28 px-5 pt-16 sm:pt-24">
+        <div className="reveal rounded-[2rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-ink/[0.07] sm:p-10">
+          <h2 className="font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-4xl">{ui.form.title[lang]}</h2>
+          <p className="mb-8 mt-2 text-ink-soft">{s.ctaText[lang]}</p>
+          <AppointmentForm lang={lang} />
         </div>
       </section>
 

@@ -593,6 +593,16 @@ create trigger trg_05_freeze_code before update on patient_invoices for each row
 -- ─────────────────────────────────────────────────────────────
 -- 10) ROW LEVEL SECURITY
 -- ─────────────────────────────────────────────────────────────
+-- Table access for the API roles. Supabase usually grants this by default,
+-- but projects created with "expose new tables" turned off don't. RLS below
+-- is what limits each role to its own rows; the revokes further down remove
+-- access to the internal tables again.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant select on tenants, testimonials, faqs, gallery, gallery_categories, blog_categories,
+  blog_posts, popup_settings, doctors to anon;
+
 alter table tenants enable row level security;
 alter table tenant_secrets enable row level security;
 alter table tenant_counters enable row level security;

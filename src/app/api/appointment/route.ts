@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     tasks.push(
       fetch(`${url}/rest/v1/rpc/public_book_appointment`, {
         method: "POST",
-        headers: { apikey: anon, Authorization: `Bearer ${anon}`, "Content-Type": "application/json" },
+        // Works with the new publishable key (sb_publishable_...) and the legacy anon key
+        headers: { apikey: anon, "Content-Type": "application/json" },
         body: JSON.stringify({
           p_tenant_slug: tenant,
           p_name: entry.name,

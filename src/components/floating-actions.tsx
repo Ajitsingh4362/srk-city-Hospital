@@ -1,4 +1,5 @@
-import { Phone } from "lucide-react";
+import Link from "next/link";
+import { CalendarCheck, Phone } from "lucide-react";
 import { hospital, telHref, waHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
 import { HelpChat } from "./help-chat";
@@ -16,20 +17,26 @@ export function FloatingActions({ lang }: { lang: Locale }) {
     <>
       <HelpChat lang={lang} />
 
-      {/* Mobile: sticky action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-ink/10 bg-white p-2.5 md:hidden">
-        <a href={telHref(hospital.emergencyPhone)} className="flex items-center justify-center gap-2 rounded-xl bg-alert py-3 text-[15px] font-semibold text-white">
-          <Phone className="ring-shake size-4" /> {ui.callNow[lang]}
+      {/* Mobile: sticky action bar — Call, WhatsApp, Book */}
+      <nav
+        aria-label={lang === "hi" ? "अस्पताल से संपर्क करें" : "Contact the hospital"}
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-ink/10 bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+      >
+        <a href={telHref(hospital.phones[0])} className="flex flex-col items-center justify-center gap-1 rounded-xl bg-alert py-2 text-[13px] font-semibold text-white">
+          <Phone className="ring-shake size-5" /> {lang === "hi" ? "कॉल" : "Call"}
         </a>
         <a
           href={waHref(lang === "hi" ? "नमस्ते, मुझे अपॉइंटमेंट चाहिए।" : "Hello, I would like an appointment.")}
           target="_blank"
           rel="noopener"
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-[15px] font-semibold text-white"
+          className="flex flex-col items-center justify-center gap-1 rounded-xl bg-[#25D366] py-2 text-[13px] font-semibold text-white"
         >
           <WhatsAppGlyph className="size-5" /> {ui.whatsapp[lang]}
         </a>
-      </div>
+        <Link href={`/${lang}#book`} className="flex flex-col items-center justify-center gap-1 rounded-xl bg-brand-800 py-2 text-[13px] font-semibold text-white">
+          <CalendarCheck className="size-5" /> {lang === "hi" ? "बुक करें" : "Book"}
+        </Link>
+      </nav>
     </>
   );
 }

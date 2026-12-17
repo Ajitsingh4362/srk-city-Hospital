@@ -31,11 +31,11 @@ export const hospital = {
   /** Used in Google's address data. */
   street: "Shankar Chowk, Dumra",
   city: "Sitamarhi",
-  phones: ["7970786440", "9472026402"],
-  emergencyPhone: "7970786440",
+  phones: ["7764908424"],
+  emergencyPhone: "8969538229",
   /** Emergency helpline numbers, in the order they should be tried. */
-  emergencyPhones: ["7970786440", "9472026402"],
-  whatsapp: "917970786440",
+  emergencyPhones: ["8969538229", "7764908424"],
+  whatsapp: "919472026402",
   email: "srkcityhospitlandresearchcenter@gmail.com",
   mapQuery: "SRK City Hospital Shankar Chowk Dumra Sitamarhi Bihar",
   hours: {
