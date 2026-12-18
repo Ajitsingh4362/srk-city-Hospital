@@ -34,7 +34,7 @@ export const hospital = {
   phones: ["7764908424"],
   emergencyPhone: "8969538229",
   /** Emergency helpline numbers, in the order they should be tried. */
-  emergencyPhones: ["8969538229", "7764908424"],
+  emergencyPhones: ["7764908424", "9472026402", "8969538229"],
   whatsapp: "919472026402",
   email: "srkcityhospitlandresearchcenter@gmail.com",
   mapQuery: "SRK City Hospital Shankar Chowk Dumra Sitamarhi Bihar",
@@ -46,7 +46,6 @@ export const hospital = {
   owner: {
     name: { en: "Dr. Shabnam Ara", hi: "डॉ. शबनम आरा" },
     role: { en: "Director, SRK City Hospital", hi: "निदेशक, एसआरके सिटी हॉस्पिटल" },
-    phone: "7970786440",
     photo: "/images/dr-shabnam-ara-clinic.webp",
   },
 };

@@ -1,7 +1,6 @@
 import Image from "next/image";
-import { Phone } from "lucide-react";
 import { notFound } from "next/navigation";
-import { hospital, whyUs, stats, telHref } from "@/content/site";
+import { hospital, whyUs, stats } from "@/content/site";
 import { ui } from "@/content/ui";
 import { PageHero, SectionHead } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
@@ -49,9 +48,6 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
               <p className="text-lg font-semibold text-brand-950">{hospital.owner.name[lang]}</p>
               <p className="text-sm text-ink-soft">{hospital.owner.role[lang]}</p>
             </div>
-            <a href={telHref(hospital.owner.phone)} className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-5 py-2.5 font-semibold text-brand-800 hover:bg-brand-100">
-              <Phone className="size-4" /> {hospital.owner.phone}
-            </a>
           </div>
         </div>
       </section>
