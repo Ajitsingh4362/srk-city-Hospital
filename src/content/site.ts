@@ -528,7 +528,7 @@ export const faqs: { q: L; a: L }[] = [
  * Real photos of the hospital, shown on the Gallery page.
  * w and h are the image size in pixels.
  */
-export type GalleryPhoto = { src: string; alt: L; w: number; h: number };
+export type GalleryPhoto = { src: string; alt: L; w?: number; h?: number };
 export const gallery: GalleryPhoto[] = [
   { src: "/images/building-front.webp", w: 900, h: 1600, alt: { en: "Hospital main entrance", hi: "अस्पताल का मुख्य द्वार" } },
   { src: "/images/reception.webp", w: 1100, h: 1467, alt: { en: "Reception and registration desk", hi: "रिसेप्शन और रजिस्ट्रेशन डेस्क" } },

@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Camera, MapPin, Navigation } from "lucide-react";
-import { gallery, hospital, mapLink } from "@/content/site";
+import { gallery, hospital, mapLink, type Locale } from "@/content/site";
+import { getGalleryPhotos } from "@/lib/gallery";
 import { ui } from "@/content/ui";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/ui";
@@ -29,20 +31,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/gallery">)
 export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const hi = lang === "hi";
-
   return (
     <>
       <PageHero lang={lang} eyebrow={ui.nav.gallery[lang]} title={text.title[lang]} lead={text.lead[lang]} />
 
       <section className="mx-auto max-w-7xl px-5 py-14 sm:py-20">
-        <div className="reveal mb-8 flex flex-wrap items-center justify-between gap-4">
-          <p className="inline-flex items-center gap-2.5 font-display text-lg font-semibold text-brand-950">
-            <span className="flex size-10 items-center justify-center rounded-full bg-accent-100 text-accent-600"><Camera className="size-5" /></span>
-            {hi ? `${gallery.length} तस्वीरें` : `${gallery.length} photos`}
-          </p>
-        </div>
-        <Gallery items={gallery} lang={lang} />
+        <Suspense fallback={<PhotoWall photos={gallery} lang={lang} />}>
+          <LivePhotoWall lang={lang} />
+        </Suspense>
       </section>
 
       {/* Invitation to visit */}
@@ -69,6 +65,25 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+async function LivePhotoWall({ lang }: { lang: Locale }) {
+  return <PhotoWall photos={await getGalleryPhotos()} lang={lang} />;
+}
+
+function PhotoWall({ photos, lang }: { photos: typeof gallery; lang: Locale }) {
+  const hi = lang === "hi";
+  return (
+    <>
+      <div className="reveal mb-8 flex flex-wrap items-center justify-between gap-4">
+        <p className="inline-flex items-center gap-2.5 font-display text-lg font-semibold text-brand-950">
+          <span className="flex size-10 items-center justify-center rounded-full bg-accent-100 text-accent-600"><Camera className="size-5" /></span>
+          {hi ? `${photos.length} तस्वीरें` : `${photos.length} photos`}
+        </p>
+      </div>
+      <Gallery items={photos} lang={lang} />
     </>
   );
 }
