@@ -28,7 +28,7 @@ export async function GET() {
       cu: "INR",
       tn: "Consultation fee",
     });
-    const upi = `upi://pay?${q.toString().replace(/\+/g, "%20")}`;
+    const upi = `upi://pay?${q.toString().replace(/\+/g, "%20").replace(/%40/g, "@")}`;
     const qr = await toDataURL(upi, { width: 300, margin: 1, color: { dark: "#0d2340", light: "#ffffff" } });
     return Response.json({ ok: true, amount: CONSULTATION_FEE, url: upi, qr });
   } catch {
