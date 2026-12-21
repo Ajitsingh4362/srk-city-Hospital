@@ -73,7 +73,7 @@ const { tenantClient } = require('./tenantClient')
 const PORT = process.env.PORT || 3001
 // Footer on every automatic message — same as the admin panel's messages
 // (src/lib/whatsappMessages.js).
-const WEBSITE = process.env.CLINIC_WEBSITE || 'srkhospital.vercel.app'
+const WEBSITE = process.env.CLINIC_WEBSITE || 'Srkcityhospital.com'
 const WHATSAPP_FOOTER = `\n\n*अपॉइंटमेंट बुक करें: ${WEBSITE}*`
 let sock = null
 let clearAuthState = null // set once useSupabaseAuthState() resolves

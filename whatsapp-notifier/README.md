@@ -41,7 +41,7 @@ The database tables are in
    | `TENANT_ID` | the clinic's id: `select id from tenants where slug = 'srk-city';` |
    | `ADMIN_EMAILS` | admin login emails allowed to use WhatsApp, comma separated |
    | `CLINIC_NAME_HI` | e.g. `एसआरके सिटी हॉस्पिटल` |
-   | `CLINIC_WEBSITE` | e.g. `srkhospital.vercel.app` |
+   | `CLINIC_WEBSITE` | e.g. `Srkcityhospital.com` |
    | `CRON_SECRET` | any long random text (for the Supabase scheduler below) |
    | `DOCTOR_NAME_HI` | optional, only for a single-doctor clinic |
    | `GOOGLE_REVIEW_LINK` | optional |
