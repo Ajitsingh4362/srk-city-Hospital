@@ -1,160 +1,134 @@
-// Invoice in the same prescription-pad letterhead as the patient report.
-// Amounts use "Rs." because jsPDF's built-in fonts have no rupee sign.
-import {
-  W, M, FOOT_TOP, INDIGO, TEAL, INK, MUTED, LINE, WHITE, TINT,
-  fmtDate, loadJsPDF, loadLogo, drawer, drawHeader, drawFooter, drawPortalStrip, letterheadDoctors,
-} from './pdfLetterhead'
+// Invoice printed as an "OPD CASH RECEIPT", in the style of the hospital's
+// printed receipt pad: logo + name + address + phones, patient / fee rows,
+// then a blank area where the doctor writes BP, weight and the prescription.
+// Amounts have no rupee sign because jsPDF's built-in fonts lack it.
+import { W, H, M, INK, loadJsPDF, loadLogo, drawer } from './pdfLetterhead'
 import { getTenant } from './tenantStore'
 
-const GREEN = [30, 130, 80]
-const AMBER = [196, 128, 20]
-const RED = [185, 50, 50]
+const NAVY = [33, 70, 110]
+const BLUE = [20, 90, 170]
+const GREY = [110, 110, 110]
+const FEE_VALID_DAYS = 20
+const HINDI_NOTE = `24 घंटा इमरजेंसी सेवा उपलब्ध है। फिस पुनः ${FEE_VALID_DAYS} दिन बाद लगेगा`
 
-const money = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
+const num = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
+const dmy = (d, sep = '/') => {
+  const x = new Date(d)
+  if (isNaN(x)) return ''
+  return [String(x.getDate()).padStart(2, '0'), String(x.getMonth() + 1).padStart(2, '0'), x.getFullYear()].join(sep)
+}
+const imgFormat = (dataUrl) => (/^data:image\/png/i.test(dataUrl || '') ? 'PNG' : 'JPEG')
+
+// jsPDF can't shape Devanagari, so the Hindi line is drawn on a canvas
+// with the browser's fonts and placed as an image.
+function hindiImage(str, px = 44) {
+  try {
+    const c = document.createElement('canvas')
+    const ctx = c.getContext('2d')
+    const fontCss = `${px}px "Nirmala UI", "Mangal", "Noto Sans Devanagari", sans-serif`
+    ctx.font = fontCss
+    c.width = Math.ceil(ctx.measureText(str).width) + 8
+    c.height = Math.ceil(px * 1.5)
+    ctx.font = fontCss
+    ctx.fillStyle = 'rgb(90,90,90)'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(str, 4, c.height / 2)
+    return { data: c.toDataURL('image/png'), ratio: c.width / c.height }
+  } catch (_) {
+    return null
+  }
+}
 
 export async function generateInvoicePDF({ patient, invoice, payments = [], doctors = [], autoPrint = false }) {
   const jsPDF = await loadJsPDF()
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
-  const { font, text, wrap, fill, line } = drawer(doc)
+  const { font, text, line } = drawer(doc)
   const logo = await loadLogo()
+  const t = getTenant() || {}
   patient = patient || {}
+  invoice = invoice || {}
 
-  const MAX_Y = FOOT_TOP - 6
-  let y = drawHeader(doc, logo, false, letterheadDoctors(doctors))
-  drawFooter(doc, 'Thank you for choosing us')
-  const need = (h) => {
-    if (y + h > MAX_Y) {
-      doc.addPage()
-      y = drawHeader(doc, logo, true)
-      drawFooter(doc, 'Thank you for choosing us')
-    }
+  // ─── Header ────────────────────────────────────────────
+  text('OPD CASH RECEIPT', W / 2, 12, INK, 'normal', 10, { align: 'center' })
+  if (logo) doc.addImage(logo, imgFormat(logo), M, 15, 28, 28)
+  const cx = M + 32 + (W - 2 * M - 32) / 2
+  const maxW = W - 2 * M - 34
+  const fit = (s, style, size) => {
+    font(style, size)
+    while (size > 9 && doc.getTextWidth(s) > maxW) { size -= 0.5; font(style, size) }
+    return size
   }
+  const name = String(t.name || 'Hospital').toUpperCase()
+  text(name, cx, 24, NAVY, 'bold', fit(name, 'bold', 20), { align: 'center' })
+  const addr = String(t.address || '').toUpperCase()
+  if (addr) text(addr, cx, 32, BLUE, 'bold', fit(addr, 'bold', 14), { align: 'center' })
+  const phones = [...new Set([...(t.phones || []), t.whatsapp ? String(t.whatsapp).replace(/^91(?=\d{10}$)/, '') : ''].filter(Boolean))]
+  if (phones.length) {
+    const ph = 'MO:- ' + phones.join(', ')
+    text(ph, cx, 40, BLUE, 'bold', fit(ph, 'bold', 13), { align: 'center' })
+  }
+  line(M, 46, W - M, 46, INK, 0.5)
 
-  // ─── Title row: INVOICE + number, date, status ─────────
-  y += 4
-  text('INVOICE', M, y + 6, INDIGO, 'bold', 22)
-  text('Invoice No.', W - M - 62, y + 1.5, MUTED, 'normal', 8)
-  text(invoice.invoice_number || '-', W - M - 62, y + 6.5, INK, 'bold', 10.5)
-  text('Date', W - M - 24, y + 1.5, MUTED, 'normal', 8)
-  text(fmtDate(invoice.date || Date.now()), W - M - 24, y + 6.5, INK, 'bold', 10.5)
-  if (invoice.status) {
-    const st = String(invoice.status).toLowerCase()
-    const color = st === 'paid' ? GREEN : st === 'partial' ? AMBER : RED
-    const label = st === 'partial' ? 'PARTLY PAID' : st.toUpperCase()
-    font('bold', 8.5)
-    const bw = doc.getTextWidth(label) + 10
-    doc.setFillColor(...color); doc.roundedRect(M + 48, y, bw, 7, 3.5, 3.5, 'F')
-    text(label, M + 48 + bw / 2, y + 4.8, WHITE, 'bold', 8.5, { align: 'center' })
-  }
-  y += 12
+  // ─── Patient rows ──────────────────────────────────────
+  const label = (s, x, y) => text(s, x, y, INK, 'bold', 9)
+  const value = (s, x, y) => text(s, x, y, INK, 'normal', 9)
+  const doctor = (doctors || []).find(d => d.id === invoice.doctor_id) || (doctors || []).find(d => d.active !== false)
+  const gender = patient.gender ? String(patient.gender).replace(/^./, c => c.toUpperCase()) : ''
 
-  // ─── Bill to ───────────────────────────────────────────
-  const boxH = 22
-  doc.setDrawColor(...TEAL); doc.setLineWidth(0.6); doc.roundedRect(M, y, W - 2 * M, boxH, 4, 4, 'S')
-  text('BILL TO', M + 5, y + 6, TEAL, 'bold', 8)
-  text(patient.name || 'Patient', M + 5, y + 12.5, INK, 'bold', 13)
-  const ageSex = [patient.age, patient.gender].filter(Boolean).join(' / ')
-  text([patient.phone, ageSex, patient.email].filter(Boolean).join('   ·   '), M + 5, y + 18, MUTED, 'normal', 8.5)
-  if (patient.address) {
-    text('Address', W - M - 70, y + 6, TEAL, 'bold', 8)
-    wrap(patient.address, W - M - 70, y + 11, 65, INK, 'normal', 8.5, 4)
-  }
-  y += boxH + 2
-  y = drawPortalStrip(doc, patient, y)
-  y += 4
+  let y = 52
+  label('NAME :', M, y); value(patient.name || '', M + 22, y)
+  label('OPD No :', 140, y); value(patient.patient_code || '', 168, y)
+  y += 7
+  label('Age :-', M, y); value(patient.age ? patient.age + ' -YY' : '', M + 22, y)
+  label('Sex :-', 70, y); value(gender, 84, y)
+  label('Mobile :-', 108, y); value(patient.phone || '', 125, y)
+  label('DATE :', 150, y); value(dmy(invoice.date || Date.now()), 168, y)
+  y += 7
+  label('Address :', M, y)
+  font('normal', 9)
+  value(doc.splitTextToSize(String(patient.address || '').toUpperCase(), 110)[0] || '', M + 22, y)
+  label('Invoice :', 140, y); value(invoice.invoice_number || '', 156, y)
+  y += 7
+  label('Doctor Incharge :', M, y)
+  if (doctor) value([doctor.name, doctor.degree].filter(Boolean).join(', '), M + 30, y)
+  y += 3
+  line(M, y, W - M, y, INK, 0.4)
 
-  // ─── Items table ───────────────────────────────────────
-  const xNo = M + 4, xDesc = M + 16, xAmt = W - M - 4
-  const head = () => {
-    doc.setFillColor(...INDIGO); doc.roundedRect(M, y, W - 2 * M, 8, 1.5, 1.5, 'F')
-    text('#', xNo, y + 5.4, WHITE, 'bold', 8.5)
-    text('TREATMENT / DESCRIPTION', xDesc, y + 5.4, WHITE, 'bold', 8.5)
-    text('AMOUNT', xAmt, y + 5.4, WHITE, 'bold', 8.5, { align: 'right' })
-    y += 8
-  }
-  head()
+  // ─── Fee rows ──────────────────────────────────────────
   const items = invoice.items || []
-  items.forEach((item, i) => {
-    font('normal', 9.5)
-    const lines = doc.splitTextToSize(String(item.description || '-'), xAmt - xDesc - 35)
-    const rowH = Math.max(9, lines.length * 4.6 + 4.4)
-    if (y + rowH > MAX_Y) { need(rowH + 8); head() }
-    if (i % 2 === 1) fill(M, y, W - 2 * M, rowH, TINT)
-    text(String(i + 1), xNo, y + 6, MUTED, 'normal', 9)
-    doc.setTextColor(...INK); font('normal', 9.5); doc.text(lines, xDesc, y + 6)
-    text(money(item.amount), xAmt, y + 6, INK, 'bold', 9.5, { align: 'right' })
-    y += rowH
-  })
-  line(M, y, W - M, y, INDIGO, 0.4)
-  y += 6
-
-  // ─── Totals ────────────────────────────────────────────
   const subtotal = items.reduce((s, it) => s + Number(it.amount || 0), 0)
   const discount = Number(invoice.discount_amount || 0)
   const total = Number(invoice.total_amount != null ? invoice.total_amount : subtotal - discount)
+  const consult = Number(items[0]?.amount || 0)
+  const other = Math.max(total - consult, 0)
   const paid = Number(invoice.paid_amount || 0)
   const due = Math.max(total - paid, 0)
+  const valid = new Date(invoice.date || Date.now())
+  valid.setDate(valid.getDate() + FEE_VALID_DAYS)
 
-  need(48)
-  const tx = W - M - 78, tv = W - M - 4
-  const row = (label, value, color = INK, bold = false) => {
-    text(label, tx, y, MUTED, bold ? 'bold' : 'normal', 9.5)
-    text(value, tv, y, color, 'bold', bold ? 11 : 9.5, { align: 'right' })
-    y += 6.5
+  y += 6
+  label('Consultant Fee :', M, y); value(num(consult), M + 28, y)
+  label('Other :', 70, y); value(num(other), 84, y)
+  label('Total :', 108, y); value(num(total), 120, y)
+  label('Paid :', 140, y); value(num(paid), 152, y)
+  label('Dues :', 175, y); value(num(due), 187, y)
+  y += 6
+  label('Valid Upto :-', M, y); value(dmy(valid, '-'), M + 22, y)
+  y += 3
+  line(M, y, W - M, y, INK, 0.5)
+  // Everything below is left blank for the doctor (BP, weight, prescription).
+
+  // ─── Footer ────────────────────────────────────────────
+  const fy = H - 30
+  line(M, fy, W - M, fy, INK, 0.4)
+  const hi = hindiImage(HINDI_NOTE)
+  if (hi) {
+    const h = 6.5, w = Math.min(h * hi.ratio, W - 2 * M)
+    doc.addImage(hi.data, 'PNG', (W - w) / 2, fy + 3, w, w / hi.ratio)
   }
-  const totalsTop = y
-  if (discount > 0) {
-    row('Subtotal', money(subtotal))
-    row('Discount' + (invoice.discount_reason ? ' (' + invoice.discount_reason + ')' : ''), '- ' + money(discount), GREEN)
-  }
-  row('Total', money(total), INK, true)
-  row('Paid', money(paid), GREEN)
-  y += 1
-  doc.setFillColor(...(due > 0 ? [252, 238, 236] : [232, 246, 238]))
-  doc.roundedRect(tx - 4, y - 5.5, tv - tx + 8, 10, 2, 2, 'F')
-  text('Balance Due', tx, y + 1, INK, 'bold', 10.5)
-  text(money(due), tv, y + 1, due > 0 ? RED : GREEN, 'bold', 12, { align: 'right' })
-  y += 10
+  text('(Not Valid for Medico-Legal Purpose)', W / 2, fy + 15, GREY, 'normal', 9, { align: 'center' })
 
-  // Left of the totals: amount in short + thanks
-  text(due > 0 ? 'Please pay the balance at your next visit.' : 'Fully paid. Thank you!', M, totalsTop, due > 0 ? RED : GREEN, 'bold', 9.5)
-  text('Payment by cash / UPI / card at the clinic.', M, totalsTop + 6, MUTED, 'normal', 8.5)
-
-  // ─── Payment history (installments) ────────────────────
-  const pays = [...(payments || [])].sort((a, b) => new Date(a.paid_on || 0) - new Date(b.paid_on || 0))
-  if (pays.length) {
-    y += 4
-    need(20)
-    text('PAYMENTS RECEIVED', M, y, TEAL, 'bold', 9)
-    y += 3
-    line(M, y, W - M, y, TEAL, 0.4)
-    y += 5
-    pays.forEach((p) => {
-      need(7)
-      text(fmtDate(p.paid_on), M + 2, y, INK, 'normal', 9)
-      if (p.note) text(p.note, M + 32, y, MUTED, 'normal', 8.5)
-      text(money(p.amount), W - M - 4, y, GREEN, 'bold', 9, { align: 'right' })
-      y += 6
-    })
-  }
-
-  // ─── Notes ─────────────────────────────────────────────
-  if (invoice.notes) {
-    y += 4
-    need(16)
-    text('NOTES', M, y, TEAL, 'bold', 9)
-    y = wrap(invoice.notes, M, y + 5.5, W - 2 * M, INK, 'normal', 9, 4.6)
-  }
-
-  // ─── Signature ─────────────────────────────────────────
-  // at the bottom of the page, or on a new page if the content is that long
-  if (y + 14 > MAX_Y) need(30)
-  y = Math.max(y + 14, MAX_Y - 8)
-  line(W - M - 55, y, W - M, y, INK, 0.3)
-  text('Authorised Signatory', W - M - 27.5, y + 4.5, MUTED, 'normal', 8.5, { align: 'center' })
-  text('This is a computer-generated invoice.', M, y + 4.5, MUTED, 'italic', 7.5)
-
-  const filename = (getTenant()?.code_prefix || 'Clinic') + '-Invoice-' + (invoice.invoice_number || Date.now()) + '-' + (patient.name || 'Patient').replace(/\s+/g, '-') + '.pdf'
+  const filename = (t.code_prefix || 'Clinic') + '-Receipt-' + (invoice.invoice_number || Date.now()) + '-' + (patient.name || 'Patient').replace(/\s+/g, '-') + '.pdf'
   if (autoPrint) {
     const url = URL.createObjectURL(doc.output('blob'))
     const win = window.open(url, '_blank')
