@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarCheck, CheckCircle2, Phone, RotateCcw, Send, Siren } from "lucide-react";
 import { hospital, telHref, visibleServices, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
+import { PayChoice, PayOnline, payNote, type PayMode } from "@/components/pay-online";
 
 const DAYS = [
   { offset: 0, en: "Today", hi: "आज" },
@@ -24,6 +25,8 @@ export function QuickBook({ lang }: { lang: Locale }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [bookedName, setBookedName] = useState("");
+  const [mode, setMode] = useState<PayMode>("clinic");
+  const [paidOnline, setPaidOnline] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,11 +42,12 @@ export function QuickBook({ lang }: { lang: Locale }) {
       const res = await fetch("/api/appointment", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, phone, date: istDate(day), lang }),
+        body: JSON.stringify({ ...data, message: payNote(mode), phone, date: istDate(day), lang }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || out.saved === false) throw new Error("not saved");
       setBookedName(data.name.trim());
+      setPaidOnline(mode === "online");
     } catch {
       setError(`${f.failed[lang]} ${hospital.phones[0]}`);
     } finally {
@@ -75,10 +79,11 @@ export function QuickBook({ lang }: { lang: Locale }) {
               ? `${bookedName} जी, अस्पताल जल्द ही आपको कॉल करके समय की पुष्टि करेगा।`
               : `Thank you, ${bookedName}. The hospital will call you shortly to confirm the time.`}
           </p>
+          {paidOnline && <div className="w-full"><PayOnline lang={lang} name={bookedName} dark /></div>}
           <a href={telHref(hospital.phones[0])} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-brand-900">
             <Phone className="size-4" /> {hospital.phones[0]}
           </a>
-          <button type="button" onClick={() => { setBookedName(""); setDay(0); }} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">
+          <button type="button" onClick={() => { setBookedName(""); setDay(0); setMode("clinic"); }} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">
             <RotateCcw className="size-3.5" /> {hi ? "एक और बुकिंग करें" : "Book another"}
           </button>
         </div>
@@ -92,7 +97,7 @@ export function QuickBook({ lang }: { lang: Locale }) {
         <CalendarCheck className="size-5 text-accent-500" /> {f.title[lang]}
       </p>
       <p className="mt-1 text-sm text-white/70">
-        {hi ? "बुकिंग मुफ़्त है · अस्पताल कॉल करके पुष्टि करेगा" : "Free to book · the hospital calls to confirm"}
+        {hi ? "क्लिनिक पर या ऑनलाइन भुगतान · अस्पताल कॉल करके पुष्टि करेगा" : "Pay at clinic or online · the hospital calls to confirm"}
       </p>
 
       <div className="mt-4 grid gap-2.5">
@@ -141,6 +146,8 @@ export function QuickBook({ lang }: { lang: Locale }) {
             className="w-full bg-transparent px-3 py-3 text-[15px] text-ink outline-none placeholder:text-ink-soft/60"
           />
         </div>
+
+        <PayChoice lang={lang} value={mode} onChange={setMode} dark />
       </div>
 
       {error && <p className="mt-2 text-sm font-medium text-[#ffb4a8]">{error}</p>}

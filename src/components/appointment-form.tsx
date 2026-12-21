@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { hospital, visibleServices, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
+import { PayChoice, PayOnline, payNote, type PayMode } from "@/components/pay-online";
 
 export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaultService?: string }) {
   const f = ui.form;
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<PayMode>("clinic");
+  const [payFor, setPayFor] = useState("");
   const dateRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (dateRef.current) dateRef.current.min = new Date().toISOString().slice(0, 10);
@@ -31,11 +34,12 @@ export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaul
       const res = await fetch("/api/appointment", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, phone, lang }),
+        body: JSON.stringify({ ...data, message: [payNote(mode), data.message?.trim()].filter(Boolean).join("\n"), phone, lang }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || out.saved === false) throw new Error("not saved");
       setSent(true);
+      setPayFor(mode === "online" ? data.name.trim() : "");
       form.reset();
     } catch {
       setError(`${f.failed[lang]} ${hospital.phones[0]}`);
@@ -76,12 +80,16 @@ export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaul
         <textarea id="message" name="message" rows={3} className={field} />
       </div>
       <div className="sm:col-span-2">
+        <PayChoice lang={lang} value={mode} onChange={setMode} />
+      </div>
+      <div className="sm:col-span-2">
         {error && <p className="mb-3 text-sm font-medium text-alert">{error}</p>}
         {sent && (
           <p className="mb-3 flex items-center gap-2 text-sm font-medium text-brand-700">
             <CheckCircle2 className="size-4" /> {f.sent[lang]}
           </p>
         )}
+        {sent && payFor && <div className="mb-4"><PayOnline lang={lang} name={payFor} /></div>}
         <button disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-6 py-3.5 font-semibold text-white transition hover:bg-brand-900 disabled:opacity-60 sm:w-auto">
           <Send className="size-4" /> {busy ? f.sending[lang] : f.submit[lang]}
         </button>

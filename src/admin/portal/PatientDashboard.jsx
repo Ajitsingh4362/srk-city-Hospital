@@ -7,6 +7,7 @@ import {
   getPortalSession, portalFetchData, portalLogout, portalBookAppointment, portalDocumentUrl, portalPaymentLink,
 } from '../lib/patientPortal'
 import QRCode from 'qrcode'
+import { CONSULTATION_FEE } from '../../content/site'
 import { generatePatientPDF } from '../lib/generatePatientPDF'
 import { generateInvoicePDF } from '../lib/generateInvoicePDF'
 
@@ -128,7 +129,9 @@ export default function PatientDashboard() {
   const [busy, setBusy] = useState('')
 
   const [showBook, setShowBook] = useState(false)
-  const [book, setBook] = useState({ service: 'General Consultation', preferred_date: '', preferred_time: '', message: '' })
+  const [book, setBook] = useState({ service: 'General Consultation', preferred_date: '', preferred_time: '', message: '', pay_mode: 'clinic' })
+  // After an online-pay booking: { stage: 'loading'|'ready'|'error', url, qr }
+  const [feePay, setFeePay] = useState(null)
   const [bookMsg, setBookMsg] = useState(null)
   // UPI payment sheet: { invoice, amount, url, qr, stage: 'loading'|'ready'|'error', message, appTried }
   const [pay, setPay] = useState(null)
@@ -230,7 +233,8 @@ export default function PatientDashboard() {
     setBookMsg(null)
     if (!book.preferred_date) { setBookMsg({ ok: false, text: 'Please choose a date.' }); return }
     setBooking(true)
-    const res = await portalBookAppointment(book)
+    const payLine = book.pay_mode === 'online' ? `Payment: Online by UPI (₹${CONSULTATION_FEE} consultation fee)` : 'Payment: At clinic'
+    const res = await portalBookAppointment({ ...book, message: [payLine, book.message.trim()].filter(Boolean).join('\n') })
     setBooking(false)
     if (!res.ok) {
       if (res.error === 'session_expired') { navigate('/patient-login', { replace: true }); return }
@@ -238,7 +242,13 @@ export default function PatientDashboard() {
       return
     }
     setBookMsg({ ok: true, text: 'Request sent. The clinic will confirm your appointment on WhatsApp.' })
-    setBook({ service: 'General Consultation', preferred_date: '', preferred_time: '', message: '' })
+    if (book.pay_mode === 'online') {
+      setFeePay({ stage: 'loading' })
+      fetch('/api/payment').then(r => r.json())
+        .then(r => setFeePay(r.ok ? { stage: 'ready', url: r.url, qr: r.qr } : { stage: 'error' }))
+        .catch(() => setFeePay({ stage: 'error' }))
+    } else setFeePay(null)
+    setBook({ service: 'General Consultation', preferred_date: '', preferred_time: '', message: '', pay_mode: 'clinic' })
     setShowBook(false)
     load()
   }
@@ -306,6 +316,15 @@ export default function PatientDashboard() {
           <span>Problem or note (optional)</span>
           <textarea rows={3} maxLength={1000} value={book.message} onChange={e => setBook(b => ({ ...b, message: e.target.value }))} placeholder={clinic.kind === 'dental' ? 'e.g. Pain in lower left tooth since 2 days' : 'e.g. Fever and body ache since 2 days'} />
         </label>
+      </div>
+      <div className="pd-field" style={{ marginBottom: '14px' }}>
+        <span>Payment · Consultation fee ₹{CONSULTATION_FEE}</span>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          {[['clinic', 'Pay at clinic'], ['online', `Pay online (₹${CONSULTATION_FEE}, UPI)`]].map(([v, t]) => (
+            <button key={v} type="button" aria-pressed={book.pay_mode === v} onClick={() => setBook(b => ({ ...b, pay_mode: v }))}
+              className={book.pay_mode === v ? 'btn-primary' : 'btn-outline-dark'}>{t}</button>
+          ))}
+        </div>
       </div>
       {bookMsg && !bookMsg.ok && <p className="pd-alert">{bookMsg.text}</p>}
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '6px' }}>
@@ -394,6 +413,27 @@ export default function PatientDashboard() {
         <div id="pd-top" className="pd-content">
           {tab !== 'overview' && <h2 className="pd-section-title">{currentTab?.label}</h2>}
           {bookMsg?.ok && <p className="pd-success">{bookMsg.text}</p>}
+          {feePay && (
+            <div className="pd-panel" style={{ textAlign: 'center', marginBottom: '20px', borderTop: '3px solid var(--gold)' }}>
+              <h3 className="pd-h3">Pay consultation fee · {money(CONSULTATION_FEE)}</h3>
+              {feePay.stage === 'loading' && <p>Preparing payment…</p>}
+              {feePay.stage === 'error' && <p className="pd-alert">Online payment isn't available right now. Please pay at the clinic.</p>}
+              {feePay.stage === 'ready' && (
+                <>
+                  <img src={feePay.qr} alt="UPI QR code for the consultation fee" className="pd-qr" />
+                  <p className="pd-meta" style={{ fontSize: '13px' }}>Scan with PhonePe, Google Pay, Paytm or any UPI app. The amount is filled in.</p>
+                  {isPhone() && <a className="btn-primary" href={feePay.url} style={{ justifyContent: 'center', marginTop: '8px' }}>Pay with UPI app</a>}
+                  <p style={{ marginTop: '12px' }}>
+                    <a className="pd-paid-btn" target="_blank" rel="noreferrer"
+                      href={`https://wa.me/${clinicWa(data.clinic)}?text=${encodeURIComponent(`Namaste, I am ${data.patient.name} (${data.patient.patient_code}). I have paid the ₹${CONSULTATION_FEE} consultation fee by UPI for my appointment.`)}`}>
+                      Paid? Tell the clinic on WhatsApp
+                    </a>
+                  </p>
+                </>
+              )}
+              <button type="button" className="btn-outline-dark" style={{ marginTop: '10px' }} onClick={() => setFeePay(null)}>Close</button>
+            </div>
+          )}
 
           {/* OVERVIEW */}
           {tab === 'overview' && (

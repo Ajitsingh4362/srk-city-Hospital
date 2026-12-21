@@ -16,6 +16,9 @@ export const features = {
   dental: true,
 };
 
+/** Consultation fee (₹) a patient can pay online by UPI when booking. */
+export const CONSULTATION_FEE = 400;
+
 export const hospital = {
   name: { en: "SRK City Hospital & Research Center", hi: "एसआरके सिटी हॉस्पिटल एंड रिसर्च सेंटर" },
   shortName: { en: "SRK City Hospital", hi: "एसआरके सिटी हॉस्पिटल" },
