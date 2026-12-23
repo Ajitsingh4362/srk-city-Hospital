@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { hasCached, useCachedState } from '../lib/pageCache'
 import { presets } from '../lib/presets'
 
 const CATEGORIES = presets().rxCategories
@@ -53,8 +54,8 @@ function MedicineRow({ med, idx, onChange, onDelete, isOnly }) {
 }
 
 export default function AdminPrescriptionTemplates() {
-  const [templates, setTemplates] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [templates, setTemplates] = useCachedState('rx-templates', [])
+  const [loading, setLoading] = useState(() => !hasCached('rx-templates'))
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(EMPTY_TEMPLATE)
   const [saving, setSaving] = useState(false)

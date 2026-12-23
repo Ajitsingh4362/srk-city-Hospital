@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { hasCached, useCachedState } from '../lib/pageCache'
 import { sendWhatsApp } from '../lib/whatsapp'
 import { useTenant } from '../lib/tenant'
 import { presets } from '../lib/presets'
@@ -102,11 +103,11 @@ function ApptModal({ appt, onClose, onStatusChange }) {
 
 export default function AdminCalendar() {
   const { doctors } = useTenant()
-  const [appts, setAppts] = useState([])
+  const [appts, setAppts] = useCachedState('calendar', [])
   const [view, setView] = useState('month') // month | week
   const [current, setCurrent] = useState(new Date())
   const [selected, setSelected] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => !hasCached('calendar'))
   const navigate = useNavigate()
 
   useEffect(() => {

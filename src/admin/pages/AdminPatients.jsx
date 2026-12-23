@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { hasCached, useCachedState } from '../lib/pageCache'
+import { useShowMore } from '../lib/useShowMore'
 import { presets } from '../lib/presets'
 
 const TAGS = presets().patientTags
@@ -11,13 +13,12 @@ function initials(name) {
 }
 
 export default function AdminPatients() {
-  const [patients, setPatients] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [patients, setPatients] = useCachedState('patients', [])
+  const [loading, setLoading] = useState(() => !hasCached('patients'))
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterTag, setFilterTag] = useState('')
   const [showAdd, setShowAdd] = useState(false)
-  const [stats, setStats] = useState({ total: 0, active: 0, new_this_month: 0 })
   const navigate = useNavigate()
 
   useEffect(() => { fetchPatients() }, [])
@@ -26,10 +27,14 @@ export default function AdminPatients() {
     const { data } = await supabase.from('patients').select('*').order('created_at', { ascending: false })
     const list = data || []
     setPatients(list)
-    const now = new Date()
-    const thisMonth = list.filter(p => new Date(p.created_at).getMonth() === now.getMonth())
-    setStats({ total: list.length, active: list.filter(p => p.status === 'active').length, new_this_month: thisMonth.length })
     setLoading(false)
+  }
+
+  const month = new Date().getMonth()
+  const stats = {
+    total: patients.length,
+    active: patients.filter(p => p.status === 'active').length,
+    new_this_month: patients.filter(p => new Date(p.created_at).getMonth() === month).length,
   }
 
   const filtered = patients.filter(p => {
@@ -39,6 +44,8 @@ export default function AdminPatients() {
     const matchTag = !filterTag || (p.tags || []).includes(filterTag)
     return matchSearch && matchStatus && matchTag
   })
+
+  const [visible, moreButton] = useShowMore(filtered, `${search}|${filterStatus}|${filterTag}`)
 
   async function deletePatient(id) {
     if (!confirm('Delete this patient? All their data will be permanently removed.')) return
@@ -115,7 +122,7 @@ export default function AdminPatients() {
         <p className="admin-empty">No patients found.</p>
       ) : (
         <div style={{ background: 'var(--white)', border: '1px solid rgba(15,39,68,0.08)', borderRadius: '2px', overflow: 'hidden' }}>
-          {filtered.map((p, i) => (
+          {visible.map((p, i) => (
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '14px 20px', borderBottom: i < filtered.length - 1 ? '1px solid rgba(15,39,68,0.06)' : 'none', flexWrap: 'wrap' }}>
               {/* Avatar */}
               <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: p.avatar_color || '#b9914f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: '15px', flexShrink: 0, fontFamily: 'var(--font-display)' }}>
@@ -159,6 +166,7 @@ export default function AdminPatients() {
               </div>
             </div>
           ))}
+          {moreButton}
         </div>
       )}
     </div>

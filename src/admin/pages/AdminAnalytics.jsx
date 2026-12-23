@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { hasCached, useCachedState } from '../lib/pageCache'
 
 // ─── Shared visual atoms ──────────────────────────────────────────
 
@@ -257,10 +258,10 @@ function RingChart({ segments, size = 148, strokeWidth = 18 }) {
 
 export default function AdminAnalytics() {
   const navigate = useNavigate()
-  const [loading, setLoading] = useState(true)
-  const [appts, setAppts] = useState([])
-  const [patients, setPatients] = useState([])
-  const [invoices, setInvoices] = useState([])
+  const [loading, setLoading] = useState(() => !hasCached('analytics-appts'))
+  const [appts, setAppts] = useCachedState('analytics-appts', [])
+  const [patients, setPatients] = useCachedState('analytics-patients', [])
+  const [invoices, setInvoices] = useCachedState('analytics-invoices', [])
   const [range, setRange] = useState('30') // days
   const [revFilter, setRevFilter] = useState('month') // today | week | month | custom
   const [revDate, setRevDate] = useState(new Date().toISOString().split('T')[0])
@@ -270,9 +271,9 @@ export default function AdminAnalytics() {
   useEffect(() => {
     async function fetchAll() {
       const [{ data: a }, { data: p }, { data: inv }] = await Promise.all([
-        supabase.from('appointments').select('*').order('created_at', { ascending: true }),
-        supabase.from('patients').select('*').order('created_at', { ascending: true }),
-        supabase.from('patient_invoices').select('*').order('date', { ascending: true }),
+        supabase.from('appointments').select('id, name, phone, service, status, created_at').order('created_at', { ascending: true }),
+        supabase.from('patients').select('id, name, phone, created_at').order('created_at', { ascending: true }),
+        supabase.from('patient_invoices').select('patient_id, date, total_amount, paid_amount').order('date', { ascending: true }),
       ])
       setAppts(a || [])
       setPatients(p || [])

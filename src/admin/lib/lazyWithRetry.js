@@ -6,8 +6,9 @@ import { lazy } from 'react'
 // once so it gets the new build. The sessionStorage flag stops a reload loop.
 const RELOAD_FLAG = 'clinic_admin_chunk_reload'
 
+// Page.preload() downloads the page's code ahead of time (used by AdminApp).
 export default function lazyWithRetry(importer) {
-  return lazy(() =>
+  const Page = lazy(() =>
     importer()
       .then(mod => {
         try { sessionStorage.removeItem(RELOAD_FLAG) } catch (_) {}
@@ -24,4 +25,6 @@ export default function lazyWithRetry(importer) {
         throw err
       })
   )
+  Page.preload = () => { importer().catch(() => {}) }
+  return Page
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { hasCached, useCachedState } from '../lib/pageCache'
 import { presets } from '../lib/presets'
 
 const CATEGORIES = presets().faqCategories
@@ -7,8 +8,8 @@ const CATEGORIES = presets().faqCategories
 const EMPTY = { question: '', answer: '', category: 'General', visible: true }
 
 export default function AdminFAQ() {
-  const [faqs, setFaqs] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [faqs, setFaqs] = useCachedState('faqs', [])
+  const [loading, setLoading] = useState(() => !hasCached('faqs'))
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(EMPTY)
   const [saving, setSaving] = useState(false)

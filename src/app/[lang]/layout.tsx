@@ -11,7 +11,8 @@ import { isLocale, siteUrl } from "@/lib/seo";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jakarta" });
 const sora = Sora({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-sora" });
-const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], variable: "--font-deva" });
+// 120 KB: downloaded only when a page really shows Hindi text
+const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], variable: "--font-deva", preload: false });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -59,15 +60,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} suppressHydrationWarning className={`${jakarta.variable} ${sora.variable} ${deva.variable}`}>
       <body className="font-sans">
-        {/* Show the intro only on the first page of a visit */}
-        <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.mhIntro?document.documentElement.classList.add('no-intro'):sessionStorage.mhIntro=1}catch(e){}" }} />
-        <div className="preloader" aria-hidden>
-          <div className="flex flex-col items-center gap-5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo.png" alt="" width={104} height={94} className="preloader-logo" />
-<p className="preloader-logo font-display text-xl font-semibold text-brand-900">{hospital.shortName[lang]}</p>
-          </div>
-        </div>
         <ScrollProgress />
         <RevealObserver />
         <Header lang={lang} />

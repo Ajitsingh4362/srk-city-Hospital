@@ -5,7 +5,10 @@
 import { useState, useEffect, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useNavigate } from 'react-router-dom'
 import { supabase, isConfigured, TENANT_SLUG } from './lib/supabase'
-import { TenantProvider, useTenant } from './lib/tenant'
+import { TenantProvider, useTenant, clearBootCache } from './lib/tenant'
+import { clearPageCache } from './lib/pageCache'
+import { fetchPatientIndex } from './lib/patientIndex'
+import { smallImage } from './lib/smallImage'
 import { presets } from './lib/presets'
 import { sendWhatsApp, waLink } from './lib/whatsapp'
 import { appointmentConfirmationMsg, followUpManualMsg } from './lib/whatsappMessages'
@@ -30,6 +33,29 @@ const AdminFAQ = lazyWithRetry(() => import('./pages/AdminFAQ'))
 const AdminWhatsApp = lazyWithRetry(() => import('./pages/AdminWhatsApp'))
 const AdminDoctors = lazyWithRetry(() => import('./pages/AdminDoctors'))
 const AdminClinicSettings = lazyWithRetry(() => import('./pages/AdminClinicSettings'))
+
+// Download the opened section's code right away, alongside the login check,
+// instead of after the clinic has loaded.
+const PAGES = {
+  analytics: AdminAnalytics, calendar: AdminCalendar, patients: AdminPatients, appointments: AdminAppointments,
+  'old-patients': AdminOldPatients, templates: AdminPrescriptionTemplates, doctors: AdminDoctors,
+  testimonials: AdminTestimonials, posts: AdminBlogList, gallery: AdminGallery, faq: AdminFAQ,
+  clinic: AdminClinicSettings, settings: AdminSettings, notes: AdminNotes, whatsapp: AdminWhatsApp,
+}
+const [, , section, sub] = window.location.pathname.split('/')
+;(section === 'patients' && sub ? AdminPatientProfile : PAGES[section || 'analytics'])?.preload?.()
+
+// Once the first page is up, fetch the rest so menu clicks open instantly
+function usePreloadPages() {
+  useEffect(() => {
+    if (navigator.connection?.saveData) return
+    const t = setTimeout(() => {
+      AdminPatientProfile.preload()
+      Object.values(PAGES).forEach(p => p.preload())
+    }, 2500)
+    return () => clearTimeout(t)
+  }, [])
+}
 
 // Blue = existing patient, accent = new person. Always paired with a text label.
 const EXISTING_BLUE = '#2563a8'
@@ -61,7 +87,7 @@ function AdminHeader() {
     const channel = supabase
       .channel('admin-header-notif')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'appointments' }, (payload) => {
-        fetchPending()
+        fetchPending(true)
         setShowToast({ name: payload.new.name, service: payload.new.service || 'General Consultation', patient_id: payload.new.patient_id, phone: payload.new.phone })
         setTimeout(() => setShowToast(null), 6000)
       })
@@ -77,7 +103,8 @@ function AdminHeader() {
     return () => { supabase.removeChannel(channel); window.removeEventListener('focus', onFocus) }
   }, [])
 
-  async function fetchPending() {
+  // The patient list is only needed to label appointments
+  async function fetchPending(needPatients = false) {
     const { data } = await supabase
       .from('appointments')
       .select('*')
@@ -85,8 +112,7 @@ function AdminHeader() {
       .order('created_at', { ascending: false })
       .limit(10)
     setPending(data || [])
-    const { data: pts } = await supabase.from('patients').select('id, name, phone, patient_code')
-    setKnownPatients(pts || [])
+    if (needPatients || data?.length) setKnownPatients(await fetchPatientIndex())
   }
 
   // Existing patient for an appointment (linked id first, else same mobile number)
@@ -324,10 +350,10 @@ function AdminHeader() {
 }
 
 // Name + logo of the clinic this deployment serves, for the login screen
-function useDeploymentClinic() {
+function useDeploymentClinic(needed) {
   const [clinic, setClinic] = useState(null)
   useEffect(() => {
-    if (!isConfigured || !TENANT_SLUG) return
+    if (!needed || !isConfigured || !TENANT_SLUG) return
     supabase.from('tenants').select('name, logo_url, primary_color, accent_color').eq('slug', TENANT_SLUG).maybeSingle()
       .then(({ data }) => {
         if (!data) return
@@ -335,7 +361,7 @@ function useDeploymentClinic() {
         if (data.primary_color) document.documentElement.style.setProperty('--brand', data.primary_color)
         if (data.accent_color) document.documentElement.style.setProperty('--accent', data.accent_color)
       })
-  }, [])
+  }, [needed])
   return clinic
 }
 
@@ -344,7 +370,8 @@ function Loading() {
 }
 
 function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIosHelp }) {
-  const { tenant, isAdmin, memberships, switchTenant } = useTenant()
+  const { tenant, isAdmin, memberships, switchTenant, fresh, loadError } = useTenant()
+  usePreloadPages()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const navGroups = [
@@ -395,7 +422,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
 
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <Link to="/admin" className="admin-sidebar-brand" onClick={() => setSidebarOpen(false)}>
-          <img src={tenant.logo_url || '/images/logo.png'} alt={tenant.name} className="admin-sidebar-logo-img" style={{ objectFit: 'contain', background: '#fff' }} />
+          <img src={smallImage(tenant.logo_url || '/images/logo.png', 128)} alt={tenant.name} className="admin-sidebar-logo-img" style={{ objectFit: 'contain', background: '#fff' }} />
           <p className="admin-sidebar-logo">{tenant.short_name || tenant.name}</p>
         </Link>
         {memberships.length > 1 && (
@@ -456,7 +483,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <Route path="doctors" element={<AdminDoctors />} />
           <Route path="faq" element={<AdminFAQ />} />
           <Route path="testimonials" element={<AdminTestimonials />} />
-          <Route path="clinic" element={isAdmin ? <AdminClinicSettings /> : <Navigate to="/admin" replace />} />
+          <Route path="clinic" element={!isAdmin ? <Navigate to="/admin" replace /> : fresh ? <AdminClinicSettings /> : loadError ? <p style={{ padding: '40px' }}>Could not load clinic: {loadError}</p> : <Loading />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="notes" element={<AdminNotes />} />
           <Route path="whatsapp" element={<AdminWhatsApp />} />
@@ -479,15 +506,18 @@ function Admin() {
   const [installPrompt, setInstallPrompt] = useState(null)
   const [isStandalone, setIsStandalone] = useState(false)
   const [showIosHelp, setShowIosHelp] = useState(false)
-  const clinic = useDeploymentClinic()
+  // Only the login screen shows it
+  const clinic = useDeploymentClinic(checked && !session)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
       setChecked(true)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
+      // Logged out here, remotely, or in another tab: forget what was loaded
+      if (event === 'SIGNED_OUT') { clearPageCache(); clearBootCache() }
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -555,7 +585,7 @@ function Admin() {
     return (
       <div className="admin-login">
         <div className="admin-login-box">
-          <img src={clinic?.logo_url || '/images/logo.png'} alt="" style={{ height: '70px', width: 'auto', display: 'block', margin: '0 auto 12px', background: '#fff', borderRadius: '8px', padding: '6px' }} />
+          <img src={smallImage(clinic?.logo_url || '/images/logo.png')} alt="" style={{ height: '70px', width: 'auto', display: 'block', margin: '0 auto 12px', background: '#fff', borderRadius: '8px', padding: '6px' }} />
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', lineHeight: 1.25, fontWeight: 700, color: 'var(--gold-pale)', margin: '4px 0 10px' }}>
             {clinic?.name || 'Clinic Admin'}
           </h1>

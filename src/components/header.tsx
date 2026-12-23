@@ -95,7 +95,8 @@ export function Header({ lang }: { lang: Locale }) {
             className="flex size-10 items-center justify-center rounded-full text-sm font-semibold text-ink-soft ring-1 ring-ink/10 hover:text-brand-800 hover:ring-brand-700"
             aria-label={lang === "hi" ? "Switch to English" : "हिंदी में देखें"}
           >
-            {lang === "hi" ? "EN" : "हिं"}
+            {/* System font: saves English visitors the 120 KB Hindi font */}
+            {lang === "hi" ? "EN" : <span style={{ fontFamily: "system-ui, sans-serif" }}>हिं</span>}
           </Link>
           {/* Patient dashboard (own layout, outside the /hi and /en site) */}
           <Link
