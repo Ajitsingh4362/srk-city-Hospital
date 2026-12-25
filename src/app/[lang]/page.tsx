@@ -12,6 +12,7 @@ import { QuickBook } from "@/components/quick-book";
 import { AppointmentForm } from "@/components/appointment-form";
 import { RotatingWords } from "@/components/rotating-words";
 import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead, SplitWords } from "@/components/ui";
+import { faqSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -41,7 +42,7 @@ const WHY_ICONS = [Award, Sparkles, HeartHandshake, MapPinned];
 export async function generateMetadata({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return { ...pageMeta(lang, "", hospital.name[lang], hospital.tagline[lang]), title: { absolute: `${hospital.name[lang]} — ${hospital.place[lang]}` } };
+  return pageMeta(lang, "");
 }
 
 /** One tile of the departments bento grid. */
@@ -114,6 +115,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
+      <JsonLd data={faqSchema(lang, faqs)} />
       {/* HERO: framed navy panel with the theatre photo and a quick-booking card.
           Moves: the photo zooms slowly, drifts against the pointer and lags on scroll; a warm glow
           follows the pointer; a heartbeat pulse runs along the stats line; parts arrive one by one. */}
@@ -144,6 +146,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <div>
               <div className="stagger"><Eyebrow light>{ui.hero.eyebrow[lang]}</Eyebrow></div>
               <h1 className="stagger mt-5 font-display text-[2.6rem] font-semibold leading-[1.05] sm:mt-6 sm:text-7xl sm:leading-[1.02] lg:text-[5.2rem]" style={{ "--d": "120ms" } as React.CSSProperties}>
+                <span className="mb-3 block text-lg font-medium leading-snug tracking-normal text-white/85 sm:text-2xl">{hi ? "एसआरके सिटी हॉस्पिटल, सीतामढ़ी" : "SRK City Hospital, Sitamarhi"}</span>
                 {ui.hero.title1[lang]}
                 <br />
                 <RotatingWords words={ui.hero.rotating[lang]} className="text-accent-500" />

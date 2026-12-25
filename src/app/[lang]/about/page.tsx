@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { hospital, whyUs, stats } from "@/content/site";
 import { ui } from "@/content/ui";
 import { PageHero, SectionHead } from "@/components/ui";
+import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/about", ui.pages.aboutTitle[lang], ui.pages.aboutLead[lang]);
+  return pageMeta(lang, "/about");
 }
 
 export default async function About({ params }: PageProps<"/[lang]/about">) {
@@ -18,6 +19,7 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.nav.about[lang], "/about"])} />
       <PageHero lang={lang} eyebrow={ui.nav.about[lang]} title={p.aboutTitle[lang]} lead={p.aboutLead[lang]} />
 
       <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-2">

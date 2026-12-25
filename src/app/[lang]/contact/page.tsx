@@ -4,12 +4,13 @@ import { hospital, mapEmbed, mapLink, telHref } from "@/content/site";
 import { ui } from "@/content/ui";
 import { AppointmentForm } from "@/components/appointment-form";
 import { PageHero } from "@/components/ui";
+import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/contact", ui.pages.contactTitle[lang], ui.pages.contactLead[lang]);
+  return pageMeta(lang, "/contact");
 }
 
 export default async function Contact({ params }: PageProps<"/[lang]/contact">) {
@@ -37,6 +38,7 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.nav.contact[lang], "/contact"])} />
       <PageHero lang={lang} eyebrow={ui.nav.contact[lang]} title={ui.pages.contactTitle[lang]} lead={ui.pages.contactLead[lang]} />
 
       <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-[1fr_1.4fr]">

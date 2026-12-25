@@ -107,7 +107,7 @@ export const ui = {
       en: "From a simple check-up to major surgery and intensive care — here is everything we offer.",
       hi: "साधारण जाँच से लेकर बड़ी सर्जरी और गहन देखभाल तक — हमारी सभी सेवाएँ।",
     },
-    doctorsTitle: { en: "Meet our doctors", hi: "हमारे डॉक्टरों से मिलें" },
+    doctorsTitle: { en: "Our doctors in Sitamarhi", hi: "सीतामढ़ी में हमारे डॉक्टर" },
     doctorsLead: {
       en: "Qualified specialists, available for consultation and emergencies.",
       hi: "योग्य विशेषज्ञ — परामर्श और इमरजेंसी के लिए उपलब्ध।",
@@ -124,6 +124,7 @@ export const ui = {
     },
     whatWeOffer: { en: "What's included", hi: "क्या शामिल है" },
     weTreat: { en: "What we treat", hi: "किन समस्याओं का इलाज" },
+    questions: { en: "Common questions", hi: "आम सवाल" },
     otherServices: { en: "Other services", hi: "अन्य सेवाएँ" },
     notFound: { en: "Page not found", hi: "पेज नहीं मिला" },
     backHome: { en: "Back to home", hi: "होम पर जाएँ" },

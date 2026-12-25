@@ -4,6 +4,7 @@ import { hospital, telHref } from "@/content/site";
 import { firstAid } from "@/content/first-aid";
 import { ui } from "@/content/ui";
 import { PageHero } from "@/components/ui";
+import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 const title = { en: "First aid: what to do until you reach us", hi: "प्राथमिक उपचार: अस्पताल पहुँचने तक क्या करें" };
@@ -15,7 +16,7 @@ const lead = {
 export async function generateMetadata({ params }: PageProps<"/[lang]/first-aid">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/first-aid", title[lang], lead[lang]);
+  return pageMeta(lang, "/first-aid");
 }
 
 export default async function FirstAidPage({ params }: PageProps<"/[lang]/first-aid">) {
@@ -25,6 +26,7 @@ export default async function FirstAidPage({ params }: PageProps<"/[lang]/first-
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [hi ? "प्राथमिक उपचार" : "First aid", "/first-aid"])} />
       <PageHero lang={lang} eyebrow={hi ? "प्राथमिक उपचार" : "First aid"} title={title[lang]} lead={lead[lang]} />
 
       {/* Jump links */}

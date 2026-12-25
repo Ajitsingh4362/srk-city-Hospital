@@ -7,6 +7,7 @@ import { getGalleryPhotos } from "@/lib/gallery";
 import { ui } from "@/content/ui";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/ui";
+import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 const text = {
@@ -25,7 +26,7 @@ const text = {
 export async function generateMetadata({ params }: PageProps<"/[lang]/gallery">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/gallery", text.title[lang], text.lead[lang]);
+  return pageMeta(lang, "/gallery");
 }
 
 export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery">) {
@@ -33,6 +34,7 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
   if (!isLocale(lang)) notFound();
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.nav.gallery[lang], "/gallery"])} />
       <PageHero lang={lang} eyebrow={ui.nav.gallery[lang]} title={text.title[lang]} lead={text.lead[lang]} />
 
       <section className="mx-auto max-w-7xl px-5 py-14 sm:py-20">

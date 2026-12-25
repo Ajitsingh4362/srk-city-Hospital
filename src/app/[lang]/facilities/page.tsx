@@ -5,6 +5,7 @@ import Image from "next/image";
 import { gallery, type L } from "@/content/site";
 import { ui } from "@/content/ui";
 import { PageHero, SectionHead } from "@/components/ui";
+import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 const facilities: { icon: typeof Siren; title: L; text: L }[] = [
@@ -21,7 +22,7 @@ const facilities: { icon: typeof Siren; title: L; text: L }[] = [
 export async function generateMetadata({ params }: PageProps<"/[lang]/facilities">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/facilities", ui.pages.facilitiesTitle[lang], ui.pages.facilitiesLead[lang]);
+  return pageMeta(lang, "/facilities");
 }
 
 export default async function Facilities({ params }: PageProps<"/[lang]/facilities">) {
@@ -30,6 +31,7 @@ export default async function Facilities({ params }: PageProps<"/[lang]/faciliti
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.nav.facilities[lang], "/facilities"])} />
       <PageHero lang={lang} eyebrow={ui.nav.facilities[lang]} title={ui.pages.facilitiesTitle[lang]} lead={ui.pages.facilitiesLead[lang]} />
 
       <section className="mx-auto grid max-w-7xl gap-5 px-5 py-20 sm:grid-cols-2 lg:grid-cols-4">

@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { visibleDoctors } from "@/content/site";
 import { ui } from "@/content/ui";
 import { DegreeBadges, DoctorAvatar, PageHero } from "@/components/ui";
+import { breadcrumbSchema, doctorsSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/doctors">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/doctors", ui.pages.doctorsTitle[lang], ui.pages.doctorsLead[lang]);
+  return pageMeta(lang, "/doctors");
 }
 
 export default async function Doctors({ params }: PageProps<"/[lang]/doctors">) {
@@ -18,6 +19,8 @@ export default async function Doctors({ params }: PageProps<"/[lang]/doctors">) 
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.nav.doctors[lang], "/doctors"])} />
+      <JsonLd data={doctorsSchema(lang)} />
       <PageHero lang={lang} eyebrow={ui.sections.doctorsEyebrow[lang]} title={ui.pages.doctorsTitle[lang]} lead={ui.pages.doctorsLead[lang]} />
       <section className="mx-auto grid max-w-7xl gap-6 px-5 py-20 lg:grid-cols-2">
         {visibleDoctors().map((d) => (

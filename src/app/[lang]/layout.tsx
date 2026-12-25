@@ -6,7 +6,8 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
 import { RevealObserver, ScrollProgress } from "@/components/motion";
-import { hospital, locales, mapLink, visibleDoctors } from "@/content/site";
+import { hospital, locales } from "@/content/site";
+import { hospitalSchema, JsonLd } from "@/lib/schema";
 import { isLocale, siteUrl } from "@/lib/seo";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jakarta" });
@@ -34,29 +35,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Hospital",
-    name: hospital.name.en,
-    alternateName: hospital.name.hi,
-    url: siteUrl,
-    logo: `${siteUrl}/images/logo.png`,
-    image: `${siteUrl}/images/building-front.webp`,
-    telephone: `+91${hospital.phones[0]}`,
-    ...(hospital.email && { email: hospital.email }),
-    hasMap: mapLink,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: hospital.street,
-      addressLocality: hospital.city,
-      addressRegion: "Bihar",
-      addressCountry: "IN",
-    },
-    openingHours: "Mo-Sa 10:00-18:00",
-    medicalSpecialty: ["Surgery", "Gynecologic", "Obstetric", "Urologic", "Emergency"],
-    employee: visibleDoctors().map((d) => ({ "@type": "Physician", name: d.name.en })),
-  };
-
   return (
     <html lang={lang} suppressHydrationWarning className={`${jakarta.variable} ${sora.variable} ${deva.variable}`}>
       <body className="font-sans">
@@ -66,7 +44,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main>{children}</main>
         <Footer lang={lang} />
         <FloatingActions lang={lang} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <JsonLd data={hospitalSchema()} />
       </body>
     </html>
   );
