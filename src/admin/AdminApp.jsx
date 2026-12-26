@@ -2,8 +2,8 @@
 // Admin panel shell: login, clinic (tenant) loading, sidebar, notification
 // bell and the routes of every admin section. Rendered only in the browser
 // (see src/app/admin/[[...slug]]/client.tsx), so it can use window freely.
-import { useState, useEffect, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { supabase, isConfigured, TENANT_SLUG } from './lib/supabase'
 import { TenantProvider, useTenant, clearBootCache } from './lib/tenant'
 import { clearPageCache } from './lib/pageCache'
@@ -12,10 +12,17 @@ import { smallImage } from './lib/smallImage'
 import { presets } from './lib/presets'
 import { sendWhatsApp, waLink } from './lib/whatsapp'
 import { appointmentConfirmationMsg, followUpManualMsg } from './lib/whatsappMessages'
+import { prepareTune, refreshAlerts, ringFor, silenceAlerts } from './lib/alerts'
+import { isStandalone as openedAsApp } from './lib/standalone'
+import NetBanner from './components/NetBanner'
 import lazyWithRetry from './lib/lazyWithRetry'
+import { isMobileNow, useIsMobile } from './mobile/useIsMobile'
+import { MobileDock, MobileTopBar, isHomePath } from './mobile/MobileChrome'
+import './mobile/mobile.css'
 // Devices stays a normal import: its helpers run at login time.
 import AdminDevices, { recordSession, checkRevoked } from './pages/AdminDevices'
 // Each admin section is code-split and downloads only when opened.
+const MobileHome = lazyWithRetry(() => import('./mobile/MobileHome'))
 const AdminBlogList = lazyWithRetry(() => import('./pages/AdminBlogList'))
 const AdminBlogEditor = lazyWithRetry(() => import('./pages/AdminBlogEditor'))
 const AdminGallery = lazyWithRetry(() => import('./pages/AdminGallery'))
@@ -32,6 +39,8 @@ const AdminPrescriptionTemplates = lazyWithRetry(() => import('./pages/AdminPres
 const AdminFAQ = lazyWithRetry(() => import('./pages/AdminFAQ'))
 const AdminWhatsApp = lazyWithRetry(() => import('./pages/AdminWhatsApp'))
 const AdminDoctors = lazyWithRetry(() => import('./pages/AdminDoctors'))
+const AdminAlerts = lazyWithRetry(() => import('./pages/AdminAlerts'))
+const AdminBackup = lazyWithRetry(() => import('./pages/AdminBackup'))
 const AdminClinicSettings = lazyWithRetry(() => import('./pages/AdminClinicSettings'))
 
 // Download the opened section's code right away, alongside the login check,
@@ -41,9 +50,10 @@ const PAGES = {
   'old-patients': AdminOldPatients, templates: AdminPrescriptionTemplates, doctors: AdminDoctors,
   testimonials: AdminTestimonials, posts: AdminBlogList, gallery: AdminGallery, faq: AdminFAQ,
   clinic: AdminClinicSettings, settings: AdminSettings, notes: AdminNotes, whatsapp: AdminWhatsApp,
+  alerts: AdminAlerts, backup: AdminBackup,
 }
 const [, , section, sub] = window.location.pathname.split('/')
-;(section === 'patients' && sub ? AdminPatientProfile : PAGES[section || 'analytics'])?.preload?.()
+;(section === 'patients' && sub ? AdminPatientProfile : section ? PAGES[section] : isMobileNow() ? MobileHome : AdminAnalytics)?.preload?.()
 
 // Once the first page is up, fetch the rest so menu clicks open instantly
 function usePreloadPages() {
@@ -51,6 +61,7 @@ function usePreloadPages() {
     if (navigator.connection?.saveData) return
     const t = setTimeout(() => {
       AdminPatientProfile.preload()
+      if (isMobileNow()) MobileHome.preload()
       Object.values(PAGES).forEach(p => p.preload())
     }, 2500)
     return () => clearTimeout(t)
@@ -70,7 +81,7 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function AdminHeader() {
+function AdminHeader({ isMobile }) {
   const { doctors } = useTenant()
   const [pending, setPending] = useState([])
   const [knownPatients, setKnownPatients] = useState([])
@@ -87,9 +98,7 @@ function AdminHeader() {
     const channel = supabase
       .channel('admin-header-notif')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'appointments' }, (payload) => {
-        fetchPending(true)
-        setShowToast({ name: payload.new.name, service: payload.new.service || 'General Consultation', patient_id: payload.new.patient_id, phone: payload.new.phone })
-        setTimeout(() => setShowToast(null), 6000)
+        announce(payload.new)
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'appointments' }, () => {
         fetchPending()
@@ -100,8 +109,37 @@ function AdminHeader() {
       .subscribe()
     const onFocus = () => fetchFollowUps()
     window.addEventListener('focus', onFocus)
-    return () => { supabase.removeChannel(channel); window.removeEventListener('focus', onFocus) }
+
+    // The same news as a push notification (public/admin-sw.js): it also comes
+    // when the live connection above was cut, as phones do in the background
+    const onWorker = async (e) => {
+      if (e.data?.type === 'open') navigate(e.data.url)
+      if (e.data?.type === 'alert') e.ports[0]?.postMessage(await (e.data.data.type === 'test' ? ringFor(e.data.data.id) : announce(e.data.data)))
+    }
+    navigator.serviceWorker?.addEventListener('message', onWorker)
+    const stopPreparing = prepareTune()
+    const refresh = setTimeout(refreshAlerts, 3000) // not in the way of the first page
+    return () => {
+      supabase.removeChannel(channel)
+      window.removeEventListener('focus', onFocus)
+      navigator.serviceWorker?.removeEventListener('message', onWorker)
+      stopPreparing()
+      clearTimeout(refresh)
+    }
   }, [])
+
+  // A new booking: tune, popup and bell, once each. Resolves to true if the tune plays.
+  const announced = useRef(new Set())
+  function announce(appt) {
+    if (!announced.current.has(appt.id)) {
+      announced.current.add(appt.id)
+      window.dispatchEvent(new Event('new-appointment')) // the phone home screen's numbers
+      fetchPending(true)
+      setShowToast({ id: appt.id, name: appt.name, service: appt.service || 'General Consultation', patient_id: appt.patient_id, phone: appt.phone })
+      setTimeout(() => setShowToast(null), 6000)
+    }
+    return ringFor(appt.id)
+  }
 
   // The patient list is only needed to label appointments
   async function fetchPending(needPatients = false) {
@@ -187,19 +225,14 @@ function AdminHeader() {
     }
   }
 
+  // A push message has no phone number; the booking in the list has
+  const toastPatient = showToast && existingPatientFor(pending.find(a => a.id === showToast.id) || showToast)
   const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
   const total = pending.length + followUps.length
 
-  return (
-    <>
-      {/* Header bar */}
-      <div className="admin-topbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', marginBottom: '28px', paddingBottom: '16px', borderBottom: '1px solid rgba(15,39,68,0.08)', flexWrap: 'wrap' }}>
-        <span className="admin-topbar-date" style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginRight: 'auto' }}>
-          {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </span>
-
-        {/* Bell with dropdown */}
-        <div style={{ position: 'relative' }}>
+  // Bell with dropdown
+  const bell = (
+        <div className="admin-bell" style={{ position: 'relative' }}>
           <button
             onClick={() => setShowDropdown(p => !p)}
             aria-label="Notifications"
@@ -317,22 +350,35 @@ function AdminHeader() {
             </>
           )}
         </div>
+  )
+
+  return (
+    <>
+      {/* Header bar */}
+      {isMobile ? <MobileTopBar bell={bell} /> : (
+      <div className="admin-topbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', marginBottom: '28px', paddingBottom: '16px', borderBottom: '1px solid rgba(15,39,68,0.08)', flexWrap: 'wrap' }}>
+        <span className="admin-topbar-date" style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginRight: 'auto' }}>
+          {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        </span>
+
+        {bell}
 
         <a href="/" target="_blank" rel="noreferrer" style={{ background: 'var(--white)', border: '1px solid rgba(15,39,68,0.12)', borderRadius: '2px', padding: '8px 14px', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', fontWeight: 600, textDecoration: 'none', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
           🌐 View Site
         </a>
       </div>
+      )}
 
       {/* Toast popup */}
       {showToast && (
         <div className="admin-toast-popup" style={{ position: 'fixed', bottom: '24px', right: '24px', background: 'var(--navy-800)', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: '4px', padding: '16px 20px', zIndex: 9999, boxShadow: '0 8px 32px rgba(7,15,28,0.35)', maxWidth: '320px', animation: 'popIn 0.3s ease' }}>
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: existingPatientFor(showToast) ? EXISTING_BLUE : 'var(--gold)', borderRadius: '4px 4px 0 0' }} />
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: toastPatient ? EXISTING_BLUE : 'var(--gold)', borderRadius: '4px 4px 0 0' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
             <span style={{ fontSize: '22px', flexShrink: 0 }}>{presets().emoji}</span>
             <div style={{ flex: 1 }}>
               <p style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', fontWeight: 600, color: 'var(--gold-pale)', margin: '0 0 4px' }}>New Appointment!</p>
-              <p style={{ fontSize: '11px', fontWeight: 700, margin: '0 0 4px', fontFamily: 'var(--font-body)', color: existingPatientFor(showToast) ? '#8fb8e8' : 'var(--gold-light)' }}>
-                {existingPatientFor(showToast) ? `Existing patient · ${existingPatientFor(showToast).patient_code}` : 'New patient'}
+              <p style={{ fontSize: '11px', fontWeight: 700, margin: '0 0 4px', fontFamily: 'var(--font-body)', color: toastPatient ? '#8fb8e8' : 'var(--gold-light)' }}>
+                {toastPatient ? `Existing patient · ${toastPatient.patient_code}` : 'New patient'}
               </p>
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', fontFamily: 'var(--font-body)', margin: '0 0 10px', lineHeight: 1.5 }}>
                 <strong style={{ color: 'rgba(255,255,255,0.9)' }}>{showToast.name}</strong> — {showToast.service}
@@ -372,7 +418,15 @@ function Loading() {
 function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIosHelp }) {
   const { tenant, isAdmin, memberships, switchTenant, fresh, loadError } = useTenant()
   usePreloadPages()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const isMobile = useIsMobile()
+  const { pathname, search } = useLocation()
+  const navType = useNavigationType()
+  const atHome = isMobile && isHomePath(pathname)
+
+  // On a phone a newly opened page starts at its top; "back" keeps its place
+  useEffect(() => {
+    if (isMobile && navType !== 'POP') window.scrollTo(0, 0)
+  }, [isMobile, navType, pathname, search])
 
   const navGroups = [
     {
@@ -409,19 +463,18 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
         { to: '/admin/settings', label: 'Popup Settings', icon: '⚙️' },
         { to: '/admin/notes', label: 'My Notes', icon: '🗒️' },
         { to: '/admin/whatsapp', label: 'WhatsApp', icon: '💬' },
+        { to: '/admin/alerts', label: 'Alerts', icon: '🔔' },
+        ...(isAdmin ? [{ to: '/admin/backup', label: 'Backup', icon: '💾' }] : []),
         { to: '/admin/devices', label: 'Devices', icon: '🖥️' },
       ],
     },
   ]
 
   return (
-    <div className="admin-shell">
-      <button className="admin-mobile-toggle" onClick={() => setSidebarOpen(p => !p)}>
-        {sidebarOpen ? '✕' : '☰'} Menu
-      </button>
-
-      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
-        <Link to="/admin" className="admin-sidebar-brand" onClick={() => setSidebarOpen(false)}>
+    <div className={`admin-shell${isMobile ? ' m-shell' : ''}${atHome ? ' m-home' : ''}`}>
+      {!isMobile && (
+      <aside className="admin-sidebar">
+        <Link to="/admin" className="admin-sidebar-brand">
           <img src={smallImage(tenant.logo_url || '/images/logo.png', 128)} alt={tenant.name} className="admin-sidebar-logo-img" style={{ objectFit: 'contain', background: '#fff' }} />
           <p className="admin-sidebar-logo">{tenant.short_name || tenant.name}</p>
         </Link>
@@ -436,7 +489,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
             <div className="admin-nav-group" key={group.label}>
               <p className="admin-nav-group-label"><span className="admin-nav-group-tick" />{group.label}</p>
               {group.items.map(item => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`} onClick={() => setSidebarOpen(false)}>
+                <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
                   <span className="admin-nav-icon">{item.icon}</span> {item.label}
                 </NavLink>
               ))}
@@ -450,15 +503,16 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <button className="admin-nav-link admin-nav-logout" onClick={onLogout}>🚪 Logout</button>
         </div>
       </aside>
+      )}
 
       {showIosHelp && (
         <div className="admin-ios-help-backdrop" onClick={() => setShowIosHelp(false)}>
           <div className="admin-ios-help-box" onClick={e => e.stopPropagation()}>
             <p className="admin-ios-help-title">📲 Install this app on iPhone</p>
             <ol className="admin-ios-help-steps">
-              <li>Safari ke bottom bar mein <strong>Share</strong> icon (□↑) par tap karein</li>
-              <li>Neeche scroll karke <strong>&quot;Add to Home Screen&quot;</strong> par tap karein</li>
-              <li><strong>&quot;Add&quot;</strong> par tap karein — icon home screen pe aa jayega</li>
+              <li>Tap the <strong>Share</strong> icon (□↑) in Safari&apos;s bottom bar</li>
+              <li>Scroll down and tap <strong>&quot;Add to Home Screen&quot;</strong></li>
+              <li>Tap <strong>&quot;Add&quot;</strong>. The icon appears on your home screen</li>
             </ol>
             <button className="admin-btn-primary" onClick={() => setShowIosHelp(false)}>Got it</button>
           </div>
@@ -466,10 +520,10 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
       )}
 
       <main className="admin-main">
-        <AdminHeader />
+        <AdminHeader isMobile={isMobile} />
         <Suspense fallback={<Loading />}>
         <Routes>
-          <Route index element={<Navigate to="analytics" replace />} />
+          <Route index element={isMobile ? <MobileHome canInstall={canInstall} installApp={installApp} onLogout={onLogout} /> : <Navigate to="analytics" replace />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="calendar" element={<AdminCalendar />} />
           <Route path="patients" element={<AdminPatients />} />
@@ -487,11 +541,14 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <Route path="settings" element={<AdminSettings />} />
           <Route path="notes" element={<AdminNotes />} />
           <Route path="whatsapp" element={<AdminWhatsApp />} />
+          <Route path="alerts" element={<AdminAlerts />} />
+          <Route path="backup" element={<AdminBackup />} />
           <Route path="devices" element={<AdminDevices />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
         </Suspense>
       </main>
+      {isMobile && !atHome && <MobileDock />}
     </div>
   )
 }
@@ -517,7 +574,7 @@ function Admin() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       // Logged out here, remotely, or in another tab: forget what was loaded
-      if (event === 'SIGNED_OUT') { clearPageCache(); clearBootCache() }
+      if (event === 'SIGNED_OUT') { clearPageCache(); clearBootCache(); silenceAlerts().catch(() => {}) }
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -525,8 +582,7 @@ function Admin() {
   // PWA install: Android/Chrome gives its own prompt (beforeinstallprompt);
   // iOS has none, so we show manual instructions there.
   useEffect(() => {
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
-    setIsStandalone(standalone)
+    setIsStandalone(openedAsApp())
     const onBeforeInstall = (e) => { e.preventDefault(); setInstallPrompt(e) }
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall)
@@ -555,7 +611,8 @@ function Admin() {
     setLoggingIn(true)
     setError('')
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw })
-    if (error) setError('Incorrect email or password')
+    // Without an answer (status 0 or none) the password was never checked
+    if (error) setError(error.status >= 400 && error.status < 500 ? 'Incorrect email or password' : 'Could not log in: no internet, or it is too slow. Please try again.')
     setLoggingIn(false)
   }
 
@@ -644,6 +701,7 @@ function SessionRecorder() {
 export default function AdminApp() {
   return (
     <BrowserRouter>
+      <NetBanner />
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
       </Routes>

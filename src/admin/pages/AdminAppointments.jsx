@@ -7,6 +7,7 @@ import { useShowMore } from '../lib/useShowMore'
 import { sendWhatsApp } from '../lib/whatsapp'
 import { useTenant } from '../lib/tenant'
 import { appointmentConfirmationMsg } from '../lib/whatsappMessages'
+import { useIsMobile } from '../mobile/useIsMobile'
 
 const TABS = ['all', 'pending', 'confirmed', 'cancelled']
 
@@ -25,6 +26,7 @@ function cleanPhone(phone) {
 
 export default function AdminAppointments() {
   const { doctors } = useTenant()
+  const isMobile = useIsMobile()
   const [appts, setAppts] = useCachedState('appointments', [])
   const [tab, setTab] = useState('all')
   const [loading, setLoading] = useState(() => !hasCached('appointments'))
@@ -177,6 +179,7 @@ export default function AdminAppointments() {
                     Mark Pending
                   </button>
                 )}
+                {isMobile && <a className="admin-btn-outline admin-btn-sm" href={`tel:${a.phone}`}>Call</a>}
                 <a className="admin-btn-outline admin-btn-sm" href={`https://wa.me/${cleanPhone(a.phone)}`} target="_blank" rel="noreferrer">
                   WhatsApp
                 </a>

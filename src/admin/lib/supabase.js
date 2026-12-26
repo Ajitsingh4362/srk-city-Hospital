@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { getTenant } from './tenantStore'
+import { netFetch } from './net'
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
@@ -14,10 +15,10 @@ export const isConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 // clinic (see current_tenant_id() in supabase/migrations).
 function tenantFetch(input, init = {}) {
   const t = getTenant()
-  if (!t?.id) return fetch(input, init)
+  if (!t?.id) return netFetch(input, init)
   const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined))
   headers.set('x-tenant-id', t.id)
-  return fetch(input, { ...init, headers })
+  return netFetch(input, { ...init, headers })
 }
 
 export const supabase = createClient(

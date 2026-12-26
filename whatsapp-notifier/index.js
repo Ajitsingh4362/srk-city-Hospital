@@ -69,6 +69,8 @@ const cron = require('node-cron')
 const { createClient } = require('@supabase/supabase-js')
 const { useSupabaseAuthState } = require('./supabaseAuthState')
 const { tenantClient } = require('./tenantClient')
+const { createPush } = require('./push')
+const { createBackup } = require('./backup')
 
 const PORT = process.env.PORT || 3001
 // Footer on every automatic message — same as the admin panel's messages
@@ -121,7 +123,9 @@ for (const [name, value] of Object.entries({ SUPABASE_URL, SUPABASE_SERVICE_ROLE
     process.exit(1)
   }
 }
-const supabase = tenantClient(createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }), TENANT_ID)
+const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
+const supabase = tenantClient(db, TENANT_ID)
+const ensureSignedIn = async () => {} // push.js and backup.js ask for it; the secret key needs no login
 
 // Optional shared secret that lets an external scheduler (e.g. a free
 // cron-job.org task) call the /check-* endpoints directly as a backup to
@@ -1514,6 +1518,29 @@ async function requireAdminAuth(req, res, next) {
   next()
 }
 
+// Any login of this hospital, for the appointment alerts and backups; its role
+// goes into req.memberRole. The question is asked with the caller's own token,
+// so the database decides: another hospital's admin has no role here.
+async function requireMember(req, res, next) {
+  const token = bearerToken(req)
+  if (!token) return res.status(401).json({ ok: false, error: 'Please log in to the admin panel again.' })
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/current_tenant_role`, {
+      method: 'POST', body: '{}',
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'x-tenant-id': TENANT_ID, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    })
+    if (r.status === 401) return res.status(401).json({ ok: false, error: 'Please log in to the admin panel again.' })
+    if (!r.ok) return res.status(502).json({ ok: false, error: 'Could not check the login. Please try again.' })
+    req.memberRole = await r.json()
+    if (!req.memberRole) return res.status(403).json({ ok: false, error: 'This login does not belong to the hospital.' })
+    next()
+  } catch (err) {
+    console.warn('Member check failed:', err?.message || err)
+    res.status(502).json({ ok: false, error: 'Could not check the login. Please try again.' })
+  }
+}
+
 // The four automatic /check-* endpoints below normally only run via the
 // in-process 9 AM cron. But Render's free tier spins this whole service
 // down after 15 min of no traffic — if that happens to be the case right
@@ -1548,6 +1575,25 @@ const notifyLimiter = rateLimit({
   legacyHeaders: false,
   message: { ok: false, error: 'Too many requests — please wait a minute and try again.' },
 })
+
+// Notifications for the admin panel (push.js) and nightly backups (backup.js)
+const hourIST = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: '2-digit', hourCycle: 'h23' }).format(new Date()))
+const memberRoutes = {
+  requireMember,
+  limiter: rateLimit({
+    windowMs: 60 * 1000, max: 30, keyGenerator: (req) => req.headers['cf-connecting-ip'] || req.ip,
+    standardHeaders: true, legacyHeaders: false, message: { ok: false, error: 'Too many requests. Please wait a minute.' },
+  }),
+}
+const push = createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, website: WEBSITE, todayIST, hourIST })
+push.routes(app, memberRoutes)
+push.start()
+const backup = createBackup({ supabase, db, tenantId: TENANT_ID, ensureSignedIn, claimNotificationSlot, releaseNotificationSlot, todayIST, hourIST })
+backup.routes(app, memberRoutes)
+cron.schedule('5,20,35,50 * * * *', () => {
+  push.nightly().catch((err) => console.error('Day summary failed:', err.message))
+  backup.nightly().catch((err) => console.error('Backup failed:', err.message))
+}, { timezone: IST })
 
 const recentNotifies = new Map() // "number|message" -> time sent
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000

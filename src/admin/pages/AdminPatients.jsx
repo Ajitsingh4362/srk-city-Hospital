@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { hasCached, useCachedState } from '../lib/pageCache'
 import { useShowMore } from '../lib/useShowMore'
 import { presets } from '../lib/presets'
+import { useIsMobile } from '../mobile/useIsMobile'
+import MobilePatients from '../mobile/MobilePatients'
 
 const TAGS = presets().patientTags
 const AVATAR_COLORS = presets().avatarColors
@@ -20,6 +22,7 @@ export default function AdminPatients() {
   const [filterTag, setFilterTag] = useState('')
   const [showAdd, setShowAdd] = useState(false)
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
 
   useEffect(() => { fetchPatients() }, [])
 
@@ -53,8 +56,7 @@ export default function AdminPatients() {
     fetchPatients()
   }
 
-  function exportCSV() {
-    const rows = filtered.length ? filtered : patients
+  function exportCSV(rows) {
     if (!rows.length) { alert('No patients to export'); return }
     const headers = ['Patient ID', 'Name', 'Phone', 'Email', 'Age', 'Gender', 'Status', 'Tags', 'Since']
     const csvRows = rows.map(p => [
@@ -72,6 +74,8 @@ export default function AdminPatients() {
     a.click()
     URL.revokeObjectURL(url)
   }
+
+  if (isMobile) return <MobilePatients patients={patients} loading={loading} onExport={exportCSV} />
 
   return (
     <div className="admin-panel">
@@ -93,7 +97,7 @@ export default function AdminPatients() {
       <div className="admin-panel-header">
         <h1>Patient Profiles</h1>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="admin-btn-outline" onClick={exportCSV}>⬇️ Export CSV</button>
+          <button className="admin-btn-outline" onClick={() => exportCSV(filtered.length ? filtered : patients)}>⬇️ Export CSV</button>
           <button className="admin-btn-primary" onClick={() => navigate('/admin/patients/new')}>+ Add Patient</button>
         </div>
       </div>

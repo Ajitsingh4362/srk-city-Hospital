@@ -189,6 +189,21 @@ export function invoiceMsg({ name, invoice_number, date, items, discount_amount,
   return lines.join('\n') + signature() + footer()
 }
 
+// ─── Reminder of an unpaid amount, sent by hand from the list of dues ───
+export function dueReminderMsg({ name, due }) {
+  const text = [
+    `नमस्ते ${name} जी,`,
+    '',
+    `आशा है कि आप स्वस्थ होंगे। यह ${clinicNameHi()} की ओर से एक विनम्र अनुस्मारक है कि आपके बिल की *${money(due)}* राशि बकाया है।`,
+    '',
+    'कृपया अपनी सुविधानुसार अगली विज़िट पर इसे जमा कर दें। अपना पूरा बिल आप यहाँ देख सकते हैं:',
+    portalLink(),
+    '',
+    'यदि आप भुगतान कर चुके हैं, तो कृपया इस संदेश को अनदेखा करें। धन्यवाद। 🙏',
+  ].join('\n')
+  return text + signature() + footer()
+}
+
 // ─── Follow-up reminder sent by hand from the dashboard list ───
 export function followUpManualMsg({ name, followUpDate, todayStr, doctor }) {
   const daysAway = Math.round((new Date(followUpDate) - new Date(todayStr)) / 86400000)
