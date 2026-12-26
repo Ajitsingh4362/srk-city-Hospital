@@ -10,7 +10,10 @@ const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "60
 export const metadata: Metadata = {
   title: "Admin Panel",
   robots: { index: false, follow: false },
+  // Name and icon when the panel is installed as an app: iPhone uses these two, Android the manifest
   manifest: "/admin.webmanifest",
+  appleWebApp: { title: "SRK City" },
+  icons: { apple: "/images/apple-touch-icon.png" },
 };
 
 const dbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
